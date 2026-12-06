@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mobile Powertools Dashboard</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-3xl mx-auto px-3 sm:px-5 pt-3 pb-10 space-y-4 min-w-0">
+
+    <!-- Compact Top Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 space-y-3">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold shrink-0">⚡</span>
+            <h1 id="hdr-title" class="text-base sm:text-lg font-semibold truncate text-[var(--foreground)]">Mobile Powertools</h1>
+          </div>
+          <p id="hdr-subtitle" class="text-xs text-[var(--muted-foreground)] mt-1"></p>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <label class="sr-only" for="lang-select">Language</label>
+          <select
+            id="lang-select"
+            aria-label="Language"
+            class="min-h-[32px] px-2 py-1 rounded-lg bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--card-border)] text-xs font-medium cursor-pointer"
+          >
+            <option value="auto">🌐 Auto</option>
+            <option value="en">EN</option>
+            <option value="zh-Hant">繁中</option>
+            <option value="zh-Hans">简中</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Horizontal Scrollable Mobile Tabs -->
+      <nav id="tab-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap pt-1 border-t border-[var(--card-border)]" role="tablist">
+        <button type="button" data-tab="overview" class="tab-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium transition-colors"></button>
+        <button type="button" data-tab="timeline" class="tab-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium transition-colors"></button>
+        <button type="button" data-tab="files" class="tab-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium transition-colors"></button>
+        <button type="button" data-tab="export" class="tab-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium transition-colors"></button>
+        <button type="button" data-tab="tools" class="tab-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium transition-colors"></button>
+      </nav>
+    </header>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="panel-overview" class="tab-panel space-y-4">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div id="lbl-kpi-turns" class="text-xs text-[var(--muted-foreground)]"></div>
+          <div id="kpi-turns" class="text-xl font-bold font-mono tabular-nums mt-1 text-[var(--foreground)]">0</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div id="lbl-kpi-tools" class="text-xs text-[var(--muted-foreground)]"></div>
+          <div id="kpi-tools" class="text-xl font-bold font-mono tabular-nums mt-1 text-[var(--foreground)]">0</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div id="lbl-kpi-files" class="text-xs text-[var(--muted-foreground)]"></div>
+          <div id="kpi-files" class="text-xl font-bold font-mono tabular-nums mt-1 text-[var(--foreground)]">0</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+          <div id="lbl-kpi-artifacts" class="text-xs text-[var(--muted-foreground)]"></div>
+          <div id="kpi-artifacts" class="text-xl font-bold font-mono tabular-nums mt-1 text-[var(--foreground)]">0</div>
+        </div>
+      </div>
+
+      <!-- Stage Progress Checklist -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="lbl-stages" class="text-sm font-semibold text-[var(--foreground)]"></h2>
+          <span id="stage-ratio" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]"></span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-[var(--secondary)] overflow-hidden">
+          <div id="stage-bar" class="h-full rounded-full transition-all" style="width: 0%; background-color: var(--success);"></div>
+        </div>
+        <ul id="stage-list" class="space-y-2"></ul>
+      </div>
+
+      <!-- Tool Distribution Bar Chart -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="lbl-tool-dist" class="text-sm font-semibold text-[var(--foreground)]"></h2>
+          <span id="tool-total-label" class="text-xs text-[var(--muted-foreground)]"></span>
+        </div>
+        <div id="tool-bars" class="space-y-2.5"></div>
+      </div>
+
+      <!-- One-Tap Command Cheatsheet -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="lbl-quick-cmds" class="text-sm font-semibold text-[var(--foreground)]"></h2>
+          <span id="lbl-quick-sub" class="text-xs text-[var(--muted-foreground)]"></span>
+        </div>
+        <div id="quick-cmds" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TIMELINE -->
+    <section id="panel-timeline" class="tab-panel hidden space-y-3">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 space-y-2.5">
+        <input
+          id="timeline-search"
+          type="search"
+          class="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"
+        />
+        <div id="timeline-filters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap">
+          <button type="button" data-cat="all" class="filter-chip min-h-[34px] px-3 py-1 rounded-full text-xs font-medium border border-[var(--border)]"></button>
+          <button type="button" data-cat="research" class="filter-chip min-h-[34px] px-3 py-1 rounded-full text-xs font-medium border border-[var(--border)]"></button>
+          <button type="button" data-cat="build" class="filter-chip min-h-[34px] px-3 py-1 rounded-full text-xs font-medium border border-[var(--border)]"></button>
+          <button type="button" data-cat="decision" class="filter-chip min-h-[34px] px-3 py-1 rounded-full text-xs font-medium border border-[var(--border)]"></button>
+        </div>
+      </div>
+      <div id="timeline-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- TAB 3: FILES & ARTIFACTS -->
+    <section id="panel-files" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <h2 id="lbl-files-title" class="text-sm font-semibold text-[var(--foreground)]"></h2>
+          <span id="git-branch-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono"></span>
+        </div>
+        <div id="files-list" class="space-y-2"></div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="lbl-artifacts-title" class="text-sm font-semibold text-[var(--foreground)]"></h2>
+          <span id="artifacts-count-label" class="text-xs text-[var(--muted-foreground)]"></span>
+        </div>
+        <div id="artifacts-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: EXPORT & FORK HANDOFF -->
+    <section id="panel-export" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="space-y-1">
+          <h2 id="lbl-fork-title" class="text-sm font-semibold text-[var(--foreground)]"></h2>
+          <p id="lbl-fork-desc" class="text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="block space-y-1">
+            <span id="lbl-fork-from" class="text-xs text-[var(--muted-foreground)]"></span>
+            <select id="fork-from-turn" class="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]"></select>
+          </label>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <label class="flex items-center gap-2 p-2 rounded-xl bg-[var(--background)] border border-[var(--card-border)]">
+              <input id="fork-inc-decisions" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span id="lbl-chk-decisions"></span>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-xl bg-[var(--background)] border border-[var(--card-border)]">
+              <input id="fork-inc-files" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span id="lbl-chk-files"></span>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-xl bg-[var(--background)] border border-[var(--card-border)]">
+              <input id="fork-inc-constraints" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span id="lbl-chk-constraints"></span>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-xl bg-[var(--background)] border border-[var(--card-border)]">
+              <input id="fork-inc-next" type="checkbox" checked class="accent-[var(--primary)]" />
+              <span id="lbl-chk-next"></span>
+            </label>
+          </div>
+
+          <input
+            id="fork-custom-goal"
+            type="text"
+            class="w-full min-h-[40px] px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)] placeholder:text-[var(--placeholder)]"
+          />
+        </div>
+
+        <pre id="fork-preview" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-xs font-mono text-[var(--code-foreground)] overflow-x-auto whitespace-pre-wrap break-words max-h-60 overflow-y-auto"></pre>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-copy-fork" type="button" class="flex-1 min-h-[42px] px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold"></button>
+          <button id="btn-dl-fork" type="button" class="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium"></button>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="lbl-md-title" class="text-sm font-semibold text-[var(--foreground)]"></h2>
+          <span id="md-size-badge" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+        </div>
+        <pre id="md-preview" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-xs font-mono text-[var(--code-foreground)] overflow-x-auto whitespace-pre-wrap break-words max-h-56 overflow-y-auto"></pre>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-copy-md" type="button" class="flex-1 min-h-[42px] px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold"></button>
+          <button id="btn-dl-md" type="button" class="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PROMPT ENHANCER & USERSCRIPT -->
+    <section id="panel-tools" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="space-y-1">
+          <h2 id="lbl-pe-title" class="text-sm font-semibold text-[var(--foreground)]"></h2>
+          <p id="lbl-pe-desc" class="text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+
+        <textarea
+          id="pe-draft"
+          rows="3"
+          class="w-full p-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]"
+        ></textarea>
+
+        <div class="grid grid-cols-2 gap-2">
+          <select id="pe-type" class="min-h-[40px] px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]"></select>
+          <select id="pe-depth" class="min-h-[40px] px-2.5 py-2 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs text-[var(--foreground)]"></select>
+        </div>
+
+        <pre id="pe-output" class="p-3 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-xs font-mono text-[var(--code-foreground)] overflow-x-auto whitespace-pre-wrap break-words"></pre>
+
+        <button id="btn-copy-pe" type="button" class="w-full min-h-[42px] px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold"></button>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="space-y-1">
+          <h2 id="lbl-us-title" class="text-sm font-semibold text-[var(--foreground)]"></h2>
+          <p id="lbl-us-desc" class="text-xs text-[var(--muted-foreground)]"></p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-copy-us" type="button" class="flex-1 min-h-[42px] px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold"></button>
+          <button id="btn-dl-us" type="button" class="min-h-[42px] px-4 py-2 rounded-xl bg-[var(--secondary)] text-[var(--secondary-foreground)] border border-[var(--border)] text-xs font-medium"></button>
+        </div>
+
+        <details class="rounded-xl border border-[var(--card-border)] bg-[var(--background)]">
+          <summary id="lbl-us-summary" class="px-3 py-2.5 text-xs font-medium cursor-pointer text-[var(--foreground)]"></summary>
+          <pre id="us-code" class="px-3 pb-3 text-xs font-mono text-[var(--code-foreground)] overflow-x-auto max-h-64 overflow-y-auto border-t border-[var(--card-border)] pt-2"></pre>
+        </details>
+      </div>
+    </section>
+
+    <footer class="text-center text-xs text-[var(--muted-foreground)] pt-2">
+      <span id="footer-meta"></span>
+    </footer>
+  </div>
+
+  <!-- Floating Toast -->
+  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-[var(--foreground)] text-[var(--background)] text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+  <script id="userscript-raw" type="text/plain">__USERSCRIPT_RAW__</script>
+
+  <script>
+    const DATA = __POWERTOOLS_DATA__;
+    const CHART_VARS = ['--chart-1', '--chart-2', '--chart-3', '--chart-4', '--chart-5', '--chart-6'];
+    const LANG_STORAGE_KEY = 'agy_mobile_pt_dash_lang_v1';
+
+    const I18N = {
+      en: {
+        locale: 'en-US',
+        defaultTitle: 'Mobile Powertools',
+        defaultSubtitle: 'Android PWA Telemetry, Timeline, Fork & Prompt Tools',
+        tabs: { overview: '📊 Overview', timeline: '🕒 Timeline', files: '📁 Files', export: '🌿 Fork / Export', tools: '🛠️ Tools' },
+        kpis: { turns: 'Turns', tools: 'Tool Calls', files: 'Files / Modules', artifacts: 'Artifacts' },
+        stagesTitle: 'Stage Progress',
+        stagesEmpty: 'No stage items recorded for this session.',
+        stagesNone: 'No stages',
+        toolDistTitle: 'Tool Call Breakdown',
+        toolTotal: (n) => `${n} total`,
+        toolCount: (n) => `${n} calls`,
+        toolEmpty: 'No tool calls recorded yet.',
+        quickTitle: 'Quick Triggers (Tap to Copy)',
+        quickSub: 'Works in any chat',
+        quickCmds: [
+          { cmd: 'pt dashboard', label: 'Full Dashboard' },
+          { cmd: 'pt status', label: 'Inline Status' },
+          { cmd: 'pt compact', label: 'Compact Mode' },
+          { cmd: 'pt fork', label: 'Fork Handoff' },
+          { cmd: 'pt export', label: 'Export Markdown' },
+          { cmd: 'pt enhance: ', label: 'Enhance Prompt' }
+        ],
+        searchPlaceholder: 'Search turns, tools, or keywords...',
+        filters: { all: 'All', research: 'Research', build: 'Build', decision: 'Decision' },
+        timelineEmpty: 'No matching conversation turns found.',
+        filesTitle: 'Workspace Files & Skill Modules',
+        noGitRepo: 'No Git Repo Attached',
+        filesEmpty: 'No modified workspace files detected.',
+        artifactsTitle: 'Session Artifacts',
+        artifactsCount: (n) => `${n} items`,
+        artifactsEmpty: 'No artifacts generated yet.',
+        forkTitle: '🌿 Fork Handoff Builder',
+        forkDesc: 'Select context to carry into a fresh chat, then copy & paste in one tap.',
+        forkFrom: 'Branch starting point',
+        forkAllOpt: (n) => `Include key summary from all ${n} turns`,
+        forkFromOpt: (idx, user) => `From Turn #${idx}: ${user}`,
+        chkDecisions: 'Confirmed decisions',
+        chkFiles: 'Related files',
+        chkConstraints: 'Constraints & style',
+        chkNext: 'Next steps',
+        forkGoalPh: 'Optional: extra goal for the new chat (e.g. add dark mode unit tests)',
+        btnCopyFork: '📋 Copy Fork Prompt',
+        btnDlFork: '⬇️ Download .md',
+        mdTitle: '📄 Full Session Markdown Export',
+        btnCopyMd: '📋 Copy Markdown',
+        btnDlMd: '⬇️ Download .md',
+        peTitle: '✨ Mobile Prompt Enhancer',
+        peDesc: 'Type a quick rough idea on your phone to assemble a structured prompt ready to paste.',
+        pePh: 'e.g. Check why the login page overflows on 360px phones and add remember-me',
+        peDefaultDraft: 'Check why the homepage overflows on narrow mobile screens and optimize the layout',
+        peTypes: [
+          ['feature', 'Type: Feature / Build'],
+          ['bug', 'Type: Bug Fix / Debug'],
+          ['research', 'Type: Research / Audit'],
+          ['refactor', 'Type: Refactor / Perf']
+        ],
+        peDepths: [
+          ['compact', 'Style: Mobile Compact'],
+          ['full', 'Style: Full Engineering Spec'],
+          ['ask-ai', 'Style: Ask AI to Enhance First']
+        ],
+        btnCopyPe: '📋 Copy Enhanced Prompt',
+        usTitle: '🧩 Optional Android Browser Userscript',
+        usDesc: 'Compatibility: Android Chrome WebAPK PWA does not load browser extensions. To also apply compact web CSS, auto-language UI labels, and a floating outline button, open Antigravity in Firefox for Android or Edge Android with Violentmonkey / Tampermonkey.',
+        btnCopyUs: '📋 Copy Userscript',
+        btnDlUs: '⬇️ Download .user.js',
+        usSummary: 'Expand Userscript source code',
+        copied: 'Copied to clipboard ✓',
+        copiedCmd: (c) => `Copied: ${c}`,
+        copiedFork: 'Copied Fork Handoff Prompt ✓',
+        copiedMd: 'Copied Full Markdown ✓',
+        copiedPe: 'Copied Enhanced Prompt ✓',
+        copiedUs: 'Copied Userscript ✓',
+        copyFail: 'Auto-copy blocked; please select and copy manually',
+        downloaded: (f) => `Downloading: ${f}`,
+        footer: (t) => `Mobile Powertools v1.1.0 · Updated ${t}`,
+        forkDoc: {
+          h1: '# Conversation Fork Handoff',
+          goalH: '## Goal',
+          defaultGoal: (title) => `Continue work from "${title}".`,
+          ctxH: (scope) => `## Context Summary (${scope})`,
+          allScope: 'All turns',
+          fromScope: (i) => `From Turn #${i}`,
+          decH: '## Confirmed Decisions',
+          filesH: '## Related Files & Modules',
+          consH: '## Constraints & Preferences',
+          nextH: '## Suggested Next Steps',
+          closing: 'Please confirm you have the context above, then proceed in mobile-compact format.'
+        },
+        mdDoc: {
+          exportedAt: 'Exported at',
+          env: 'Environment',
+          stats: (t, c) => `Turns: ${t} | Tool calls: ${c}`,
+          timelineH: '## Conversation Timeline',
+          user: 'User',
+          summary: 'Summary',
+          tools: 'Tools',
+          decH: '## Key Decisions',
+          filesH: '## Related Files'
+        },
+        peTemplates: {
+          typeNames: { feature: 'Feature Implementation', bug: 'Bug Investigation & Fix', research: 'Technical Research & Audit', refactor: 'Refactor & Optimization' },
+          askPrefix: 'pt enhance: ',
+          compact: (tName, draft) => `[Task | ${tName}]\n${draft}\n\nRequirements:\n- Inspect relevant files first and keep edits minimal.\n- Reply in mobile-compact format with brief stage updates.\n- Report verification results and suggested next step.`,
+          full: (tName, draft) => `# Task Specification (${tName})\n\n## Goal\n${draft}\n\n## Constraints\n1. Analyze existing architecture and dependencies before editing.\n2. Ensure narrow mobile viewport (360px-412px) and light/dark theme compatibility.\n3. Handle key edge cases cleanly.\n\n## Verification & Reporting\n- Run tests/checks and report verified output.\n- Summarize changes in compact mobile stage updates (no wide tables).`
+        }
+      },
+      'zh-Hant': {
+        locale: 'zh-HK',
+        defaultTitle: 'Mobile Powertools · 本次會話面板',
+        defaultSubtitle: 'Android PWA 專用 · 自動跟隨系統語言',
+        tabs: { overview: '📊 總覽', timeline: '🕒 時間線', files: '📁 檔案', export: '🌿 匯出 / 分支', tools: '🛠️ 增強 / 腳本' },
+        kpis: { turns: '對話輪次', tools: '工具執行', files: '相關 / 改動檔', artifacts: '產出 Artifact' },
+        stagesTitle: '階段任務進度',
+        stagesEmpty: '今次對話未記錄階段任務。',
+        stagesNone: '未有階段清單',
+        toolDistTitle: '工具呼叫分布',
+        toolTotal: (n) => `合計 ${n} 次`,
+        toolCount: (n) => `${n} 次`,
+        toolEmpty: '未有工具呼叫紀錄。',
+        quickTitle: '快捷指令（撳一下即複製）',
+        quickSub: '跨對話通用',
+        quickCmds: [
+          { cmd: 'pt 面板', label: '開完整面板' },
+          { cmd: 'pt 狀態', label: '行內精簡狀態' },
+          { cmd: 'pt 簡潔', label: '手機緊湊模式' },
+          { cmd: 'pt 分支', label: '分支接力包' },
+          { cmd: 'pt 匯出', label: '匯出 Markdown' },
+          { cmd: 'pt 增強: ', label: '增強 Prompt' }
+        ],
+        searchPlaceholder: '搜尋對話內容、工具或關鍵字...',
+        filters: { all: '全部', research: '調研', build: '建置', decision: '決策' },
+        timelineEmpty: '無符合篩選條件嘅對話紀錄。',
+        filesTitle: '工作區檔案 / Skill 組件',
+        noGitRepo: '無連接 Git Repo',
+        filesEmpty: '目前工作區未偵測到改動檔案。',
+        artifactsTitle: '本對話產出 Artifacts',
+        artifactsCount: (n) => `共 ${n} 個`,
+        artifactsEmpty: '暫時未有 Artifact 檔案。',
+        forkTitle: '🌿 分支接力包生成器（Fork Handoff）',
+        forkDesc: '自訂要帶去新對話嘅上下文，一鍵複製貼入新 Chat 即刻無縫接力。',
+        forkFrom: '分支起點',
+        forkAllOpt: (n) => `包含全部 ${n} 輪重點`,
+        forkFromOpt: (idx, user) => `由 Turn #${idx} 起：${user}`,
+        chkDecisions: '已確認決策',
+        chkFiles: '相關檔案清單',
+        chkConstraints: '約束與偏好',
+        chkNext: '建議下一步',
+        forkGoalPh: '可選：補充新對話想先做咩（例如：補齊單元測試）',
+        btnCopyFork: '📋 複製接力 Prompt',
+        btnDlFork: '⬇️ 下載 .md',
+        mdTitle: '📄 完整對話 Markdown 匯出',
+        btnCopyMd: '📋 複製完整 Markdown',
+        btnDlMd: '⬇️ 下載紀錄',
+        peTitle: '✨ 手機懶人 Prompt 增強器',
+        peDesc: '喺手機隨便打幾個關鍵字，即場幫你砌成結構清晰嘅指令，一鍵複製貼回對話。',
+        pePh: '例如：幫我睇下 login 頁點解喺手機會爆版，順便加個記住帳號功能',
+        peDefaultDraft: '幫我檢查首頁喺手機豎屏有冇爆版，並優化排版',
+        peTypes: [
+          ['feature', '類型：開發 / 加功能'],
+          ['bug', '類型：查 Bug / 修復'],
+          ['research', '類型：研究 / 審計比較'],
+          ['refactor', '類型：重構 / 優化']
+        ],
+        peDepths: [
+          ['compact', '風格：手機精簡即用'],
+          ['full', '風格：完整工程規格'],
+          ['ask-ai', '風格：叫 AI 先幫我優化']
+        ],
+        btnCopyPe: '📋 複製增強後 Prompt',
+        usTitle: '🧩 Android 瀏覽器 Userscript（可選）',
+        usDesc: '相容提醒：Android Chrome 原生 PWA 唔支援擴充套件。如果想改網頁緊湊 CSS、介面自動語言翻譯同加懸浮跳轉按鈕，請用 Firefox for Android 或 Edge Android 裝 Violentmonkey / Tampermonkey 再匯入。',
+        btnCopyUs: '📋 複製 Userscript',
+        btnDlUs: '⬇️ 下載 .user.js',
+        usSummary: '展開檢視 Userscript 源碼',
+        copied: '已複製到剪貼簿 ✓',
+        copiedCmd: (c) => `已複製指令：${c}`,
+        copiedFork: '已複製分支接力 Prompt ✓',
+        copiedMd: '已複製完整 Markdown ✓',
+        copiedPe: '已複製增強後 Prompt ✓',
+        copiedUs: '已複製 Userscript ✓',
+        copyFail: '無法自動複製，請手動長按選取',
+        downloaded: (f) => `已觸發下載：${f}`,
+        footer: (t) => `Mobile Powertools v1.1.0 · 更新於 ${t}`,
+        forkDoc: {
+          h1: '# 對話分支接力包（Fork Handoff）',
+          goalH: '## 目標',
+          defaultGoal: (title) => `延續「${title}」嘅工作進度。`,
+          ctxH: (scope) => `## 上下文摘要（${scope}）`,
+          allScope: '全對話',
+          fromScope: (i) => `由 Turn #${i} 起`,
+          decH: '## 已確認決策',
+          filesH: '## 相關檔案與組件',
+          consH: '## 約束與風格偏好',
+          nextH: '## 建議下一步',
+          closing: '請先確認已明白以上上下文，再根據目標用手機緊湊排版開始處理。'
+        },
+        mdDoc: {
+          exportedAt: '匯出時間',
+          env: '環境',
+          stats: (t, c) => `輪次：${t} ｜ 工具執行：${c} 次`,
+          timelineH: '## 對話時間線',
+          user: '用戶',
+          summary: '摘要',
+          tools: '工具',
+          decH: '## 關鍵決策',
+          filesH: '## 相關檔案'
+        },
+        peTemplates: {
+          typeNames: { feature: '新功能實作', bug: '問題排查與修復', research: '技術調研與方案對比', refactor: '架構重構與效能優化' },
+          askPrefix: 'pt 增強: ',
+          compact: (tName, draft) => `【任務｜${tName}】\n${draft}\n\n要求：\n- 先檢查相關檔案再動手，保持改動精準。\n- 用手機緊湊排版分階段匯報結果與改動檔案。\n- 完成後提供驗證結果同下一步建議。`,
+          full: (tName, draft) => `# 任務需求（${tName}）\n\n## 目標\n${draft}\n\n## 執行約束\n1. 先分析現有架構與依賴，避免破壞原有功能。\n2. 兼顧手機窄屏（360px–412px）與深淺色主題相容。\n3. 列出主要邊界情況及處理方式。\n\n## 驗收與回報格式\n- 執行相應測試／驗證並回報真實結果。\n- 以手機緊湊排版 + 階段摘要輸出（避免超寬表格）。`
+        }
+      },
+      'zh-Hans': {
+        locale: 'zh-CN',
+        defaultTitle: 'Mobile Powertools · 本次会话面板',
+        defaultSubtitle: 'Android PWA 专用 · 自动跟随系统语言',
+        tabs: { overview: '📊 总览', timeline: '🕒 时间线', files: '📁 文件', export: '🌿 导出 / 分支', tools: '🛠️ 增强 / 脚本' },
+        kpis: { turns: '对话轮次', tools: '工具执行', files: '相关 / 改动文件', artifacts: '产物 Artifact' },
+        stagesTitle: '阶段任务进度',
+        stagesEmpty: '本次对话未记录阶段任务。',
+        stagesNone: '暂无阶段清单',
+        toolDistTitle: '工具调用分布',
+        toolTotal: (n) => `合计 ${n} 次`,
+        toolCount: (n) => `${n} 次`,
+        toolEmpty: '暂无工具调用记录。',
+        quickTitle: '快捷指令（点击即复制）',
+        quickSub: '跨对话通用',
+        quickCmds: [
+          { cmd: 'pt 面板', label: '打开完整面板' },
+          { cmd: 'pt 状态', label: '行内精简状态' },
+          { cmd: 'pt 简洁', label: '手机紧凑模式' },
+          { cmd: 'pt 分支', label: '分支接力包' },
+          { cmd: 'pt 导出', label: '导出 Markdown' },
+          { cmd: 'pt 增强: ', label: '增强 Prompt' }
+        ],
+        searchPlaceholder: '搜索对话内容、工具或关键词...',
+        filters: { all: '全部', research: '调研', build: '构建', decision: '决策' },
+        timelineEmpty: '没有符合筛选条件的对话记录。',
+        filesTitle: '工作区文件 / Skill 组件',
+        noGitRepo: '未连接 Git 仓库',
+        filesEmpty: '当前工作区未检测到改动文件。',
+        artifactsTitle: '本对话产物 Artifacts',
+        artifactsCount: (n) => `共 ${n} 个`,
+        artifactsEmpty: '暂时没有 Artifact 文件。',
+        forkTitle: '🌿 分支接力包生成器（Fork Handoff）',
+        forkDesc: '自选要带到新对话的上下文，一键复制粘贴进新聊天即可无缝接力。',
+        forkFrom: '分支起点',
+        forkAllOpt: (n) => `包含全部 ${n} 轮重点`,
+        forkFromOpt: (idx, user) => `从 Turn #${idx} 起：${user}`,
+        chkDecisions: '已确认决策',
+        chkFiles: '相关文件列表',
+        chkConstraints: '约束与偏好',
+        chkNext: '建议下一步',
+        forkGoalPh: '可选：补充新对话想先做什么（例如：补齐单元测试）',
+        btnCopyFork: '📋 复制接力 Prompt',
+        btnDlFork: '⬇️ 下载 .md',
+        mdTitle: '📄 完整对话 Markdown 导出',
+        btnCopyMd: '📋 复制完整 Markdown',
+        btnDlMd: '⬇️ 下载记录',
+        peTitle: '✨ 手机懒人 Prompt 增强器',
+        peDesc: '在手机随便打几个关键词，即时组装成结构清晰的指令，一键复制回对话。',
+        pePh: '例如：帮我看看 login 页为什么在手机会溢出，顺便加个记住账号功能',
+        peDefaultDraft: '帮我检查首页在手机竖屏是否有溢出，并优化排版',
+        peTypes: [
+          ['feature', '类型：开发 / 加功能'],
+          ['bug', '类型：查 Bug / 修复'],
+          ['research', '类型：研究 / 审计对比'],
+          ['refactor', '类型：重构 / 优化']
+        ],
+        peDepths: [
+          ['compact', '风格：手机精简即用'],
+          ['full', '风格：完整工程规格'],
+          ['ask-ai', '风格：让 AI 先帮我优化']
+        ],
+        btnCopyPe: '📋 复制增强后 Prompt',
+        usTitle: '🧩 Android 浏览器 Userscript（可选）',
+        usDesc: '兼容提示：Android Chrome 原生 PWA 不支持扩展插件。如需修改网页紧凑 CSS、自动语言界面翻译和悬浮目录按钮，请用 Firefox for Android 或 Edge Android 安装 Violentmonkey / Tampermonkey 后导入。',
+        btnCopyUs: '📋 复制 Userscript',
+        btnDlUs: '⬇️ 下载 .user.js',
+        usSummary: '展开查看 Userscript 源码',
+        copied: '已复制到剪贴板 ✓',
+        copiedCmd: (c) => `已复制指令：${c}`,
+        copiedFork: '已复制分支接力 Prompt ✓',
+        copiedMd: '已复制完整 Markdown ✓',
+        copiedPe: '已复制增强后 Prompt ✓',
+        copiedUs: '已复制 Userscript ✓',
+        copyFail: '无法自动复制，请手动长按选取',
+        downloaded: (f) => `已触发下载：${f}`,
+        footer: (t) => `Mobile Powertools v1.1.0 · 更新于 ${t}`,
+        forkDoc: {
+          h1: '# 对话分支接力包（Fork Handoff）',
+          goalH: '## 目标',
+          defaultGoal: (title) => `延续「${title}」的工作进度。`,
+          ctxH: (scope) => `## 上下文摘要（${scope}）`,
+          allScope: '全对话',
+          fromScope: (i) => `从 Turn #${i} 起`,
+          decH: '## 已确认决策',
+          filesH: '## 相关文件与组件',
+          consH: '## 约束与风格偏好',
+          nextH: '## 建议下一步',
+          closing: '请先确认已理解以上上下文，再根据目标使用手机紧凑排版开始处理。'
+        },
+        mdDoc: {
+          exportedAt: '导出时间',
+          env: '环境',
+          stats: (t, c) => `轮次：${t} ｜ 工具执行：${c} 次`,
+          timelineH: '## 对话时间线',
+          user: '用户',
+          summary: '摘要',
+          tools: '工具',
+          decH: '## 关键决策',
+          filesH: '## 相关文件'
+        },
+        peTemplates: {
+          typeNames: { feature: '新功能实现', bug: '问题排查与修复', research: '技术调研与方案对比', refactor: '架构重构与性能优化' },
+          askPrefix: 'pt 增强: ',
+          compact: (tName, draft) => `【任务｜${tName}】\n${draft}\n\n要求：\n- 先检查相关文件再动手，保持改动精准。\n- 使用手机紧凑排版分阶段汇报结果与改动文件。\n- 完成后提供验证结果与下一步建议。`,
+          full: (tName, draft) => `# 任务需求（${tName}）\n\n## 目标\n${draft}\n\n## 执行约束\n1. 先分析现有架构与依赖，避免破坏原有功能。\n2. 兼顾手机窄屏（360px–412px）与深浅色主题兼容。\n3. 列出主要边界情况及处理方式。\n\n## 验收与汇报格式\n- 执行相应测试／验证并汇报真实结果。\n- 以手机紧凑排版 + 阶段摘要输出（避免超宽表格）。`
+        }
+      }
+    };
+
+    function detectSystemLang() {
+      const langs = Array.isArray(navigator.languages) && navigator.languages.length
+        ? navigator.languages
+        : [navigator.language || 'en'];
+      for (const raw of langs) {
+        const l = String(raw || '').toLowerCase();
+        if (l.startsWith('zh')) {
+          if (l.includes('hant') || l.includes('hk') || l.includes('tw') || l.includes('mo')) return 'zh-Hant';
+          return 'zh-Hans';
+        }
+        if (l.startsWith('en')) return 'en';
+      }
+      return 'en';
+    }
+
+    function initialLangPref() {
+      try {
+        const qs = new URLSearchParams(window.location.search).get('lang');
+        if (qs && (qs === 'auto' || I18N[qs])) return qs;
+      } catch {}
+      try {
+        const saved = localStorage.getItem(LANG_STORAGE_KEY);
+        if (saved && (saved === 'auto' || I18N[saved])) return saved;
+      } catch {}
+      return 'auto';
+    }
+
+    let langPref = initialLangPref();
+    let activeTab = 'overview';
+    let activeCat = 'all';
+
+    function resolvedLang() {
+      return langPref === 'auto' ? detectSystemLang() : langPref;
+    }
+
+    function tr() {
+      return I18N[resolvedLang()] || I18N.en;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      el.classList.add('opacity-100');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        el.classList.remove('opacity-100');
+        el.classList.add('opacity-0');
+      }, 1900);
+    }
+
+    async function copyText(text, label) {
+      const t = tr();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast(label || t.copied);
+          return;
+        }
+      } catch {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(label || t.copied);
+      } catch {
+        showToast(t.copyFail);
+      }
+    }
+
+    function downloadFile(filename, content, mime = 'text/markdown;charset=utf-8') {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(tr().downloaded(filename));
+    }
+
+    function formatBytes(n) {
+      if (!Number.isFinite(n) || n < 1024) return `${n || 0} B`;
+      if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+      return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getAllFiles() {
+      const git = DATA.git || { changes: [] };
+      return [
+        ...(git.changes || []).map((c) => ({ path: c.path, tag: c.status, added: c.added, deleted: c.deleted, note: 'Git' })),
+        ...(DATA.extraFiles || []).map((f) => ({ path: f.path, tag: f.tag || 'FILE', note: f.note || '' }))
+      ];
+    }
+
+    function setActiveTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach((p) => {
+        p.classList.toggle('hidden', p.id !== `panel-${tabId}`);
+      });
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        const active = b.dataset.tab === tabId;
+        b.className = active
+          ? 'tab-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] transition-colors'
+          : 'tab-btn min-h-[38px] px-3 py-1.5 rounded-xl text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] bg-transparent transition-colors';
+      });
+    }
+
+    function renderTimeline() {
+      const t = tr();
+      const q = (document.getElementById('timeline-search').value || '').trim().toLowerCase();
+      const turns = Array.isArray(DATA.turns) ? DATA.turns : [];
+      const filtered = turns.filter((item) => {
+        if (activeCat !== 'all' && item.category !== activeCat) return false;
+        if (!q) return true;
+        const hay = `${item.user || ''} ${item.summary || ''} ${(item.tools || []).join(' ')} ${(item.outputs || []).join(' ')}`.toLowerCase();
+        return hay.includes(q);
+      });
+      const list = document.getElementById('timeline-list');
+      if (!filtered.length) {
+        list.innerHTML = `<div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 text-xs text-[var(--muted-foreground)]">${esc(t.timelineEmpty)}</div>`;
+        return;
+      }
+      list.innerHTML = filtered.map((item) => {
+        const toolsHtml = (item.tools || []).map((tool) => `<span class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)] font-mono text-xs">${esc(tool)}</span>`).join('');
+        const outputsHtml = (item.outputs || []).length
+          ? `<ul class="list-disc pl-4 space-y-1 text-xs text-[var(--muted-foreground)] mt-2">${item.outputs.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>`
+          : '';
+        return `<details class="bg-[var(--card)] border border-[var(--border)] rounded-2xl overflow-hidden" open><summary class="px-3.5 py-3 cursor-pointer list-none flex items-start justify-between gap-2"><div class="min-w-0"><div class="flex items-center gap-2 flex-wrap"><span class="text-xs font-mono font-semibold px-2 py-0.5 rounded-full bg-[var(--secondary)] text-[var(--secondary-foreground)]">Turn #${esc(item.index)}</span>${item.time ? `<span class="text-xs text-[var(--muted-foreground)] font-mono">${esc(item.time)}</span>` : ''}</div><div class="text-sm font-medium text-[var(--foreground)] mt-1.5 break-words">${esc(item.user)}</div></div></summary><div class="px-3.5 pb-3.5 pt-2 border-t border-[var(--card-border)] space-y-2"><p class="text-xs text-[var(--foreground)] leading-relaxed">${esc(item.summary)}</p>${toolsHtml ? `<div class="flex flex-wrap gap-1.5">${toolsHtml}</div>` : ''}${outputsHtml}</div></details>`;
+      }).join('');
+    }
+
+    function updateFilterChips() {
+      const t = tr();
+      document.querySelectorAll('.filter-chip').forEach((chip) => {
+        chip.textContent = t.filters[chip.dataset.cat] || chip.dataset.cat;
+        const active = chip.dataset.cat === activeCat;
+        chip.className = active
+          ? 'filter-chip min-h-[34px] px-3 py-1 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] border border-transparent'
+          : 'filter-chip min-h-[34px] px-3 py-1 rounded-full text-xs font-medium bg-[var(--background)] text-[var(--muted-foreground)] border border-[var(--border)]';
+      });
+    }
+
+    function buildForkPrompt() {
+      const t = tr();
+      const d = t.forkDoc;
+      const turnsArr = Array.isArray(DATA.turns) ? DATA.turns : [];
+      const fromVal = document.getElementById('fork-from-turn').value || 'all';
+      const selectedTurns = fromVal === 'all' ? turnsArr : turnsArr.filter((item) => Number(item.index) >= Number(fromVal));
+      const customGoal = document.getElementById('fork-custom-goal').value.trim();
+      const titleText = DATA.title || t.defaultTitle;
+      const allFiles = getAllFiles();
+      const lines = [
+        d.h1, '',
+        d.goalH, customGoal || d.defaultGoal(titleText), '',
+        d.ctxH(fromVal === 'all' ? d.allScope : d.fromScope(fromVal)),
+        ...selectedTurns.map((item) => `- **Turn #${item.index}** (${item.user}): ${item.summary}`)
+      ];
+      if (document.getElementById('fork-inc-decisions').checked && (DATA.decisions || []).length) {
+        lines.push('', d.decH, ...DATA.decisions.map((x) => `- ${x}`));
+      }
+      if (document.getElementById('fork-inc-files').checked && allFiles.length) {
+        lines.push('', d.filesH, ...allFiles.map((f) => `- \`${f.path}\`${f.note ? ` — ${f.note}` : ''}`));
+      }
+      if (document.getElementById('fork-inc-constraints').checked && (DATA.constraints || []).length) {
+        lines.push('', d.consH, ...DATA.constraints.map((x) => `- ${x}`));
+      }
+      if (document.getElementById('fork-inc-next').checked && (DATA.nextSteps || []).length) {
+        lines.push('', d.nextH, ...DATA.nextSteps.map((x) => `- ${x}`));
+      }
+      lines.push('', d.closing);
+      return lines.join('\n');
+    }
+
+    function buildFullMarkdown() {
+      const t = tr();
+      const m = t.mdDoc;
+      const turnsArr = Array.isArray(DATA.turns) ? DATA.turns : [];
+      const allFiles = getAllFiles();
+      const lines = [
+        `# ${DATA.title || t.defaultTitle}`, '',
+        `- ${m.exportedAt}: ${DATA.generatedAt || ''}`,
+        `- ${m.env}: ${DATA.environment?.platform || 'Android PWA'}`,
+        `- ${m.stats(DATA.kpis?.turns ?? 0, DATA.kpis?.toolCalls ?? 0)}`, '',
+        m.timelineH
+      ];
+      for (const item of turnsArr) {
+        lines.push('', `### Turn #${item.index}${item.time ? ` (${item.time})` : ''}`, `**${m.user}**: ${item.user}`, '', `**${m.summary}**: ${item.summary}`);
+        if ((item.tools || []).length) lines.push(`- **${m.tools}**: \`${item.tools.join('`, `')}\``);
+        if ((item.outputs || []).length) lines.push(...item.outputs.map((o) => `- ${o}`));
+      }
+      if ((DATA.decisions || []).length) lines.push('', m.decH, ...DATA.decisions.map((x) => `- ${x}`));
+      if (allFiles.length) lines.push('', m.filesH, ...allFiles.map((f) => `- \`${f.path}\` (${f.tag})`));
+      return lines.join('\n');
+    }
+
+    function refreshExportViews() {
+      document.getElementById('fork-preview').textContent = buildForkPrompt();
+      const md = buildFullMarkdown();
+      document.getElementById('md-preview').textContent = md;
+      document.getElementById('md-size-badge').textContent = formatBytes(new Blob([md]).size);
+    }
+
+    function renderEnhancedPrompt() {
+      const t = tr();
+      const draft = document.getElementById('pe-draft').value.trim() || t.peDefaultDraft;
+      const type = document.getElementById('pe-type').value || 'feature';
+      const depth = document.getElementById('pe-depth').value || 'compact';
+      const tName = t.peTemplates.typeNames[type] || type;
+      if (depth === 'ask-ai') {
+        document.getElementById('pe-output').textContent = t.peTemplates.askPrefix + draft;
+        return;
+      }
+      document.getElementById('pe-output').textContent = depth === 'compact'
+        ? t.peTemplates.compact(tName, draft)
+        : t.peTemplates.full(tName, draft);
+    }
+
+    function renderAll() {
+      const lang = resolvedLang();
+      const t = tr();
+      document.documentElement.lang = lang;
+      document.getElementById('lang-select').value = langPref;
+
+      document.getElementById('hdr-title').textContent = DATA.title || t.defaultTitle;
+      document.getElementById('hdr-subtitle').textContent = DATA.subtitle || t.defaultSubtitle;
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.textContent = t.tabs[btn.dataset.tab] || btn.dataset.tab;
+      });
+      setActiveTab(activeTab);
+
+      document.getElementById('lbl-kpi-turns').textContent = t.kpis.turns;
+      document.getElementById('lbl-kpi-tools').textContent = t.kpis.tools;
+      document.getElementById('lbl-kpi-files').textContent = t.kpis.files;
+      document.getElementById('lbl-kpi-artifacts').textContent = t.kpis.artifacts;
+      document.getElementById('kpi-turns').textContent = DATA.kpis?.turns ?? 0;
+      document.getElementById('kpi-tools').textContent = DATA.kpis?.toolCalls ?? 0;
+      document.getElementById('kpi-files').textContent = DATA.kpis?.changedFiles ?? 0;
+      document.getElementById('kpi-artifacts').textContent = DATA.kpis?.artifacts ?? 0;
+
+      // Stages
+      document.getElementById('lbl-stages').textContent = t.stagesTitle;
+      const stages = Array.isArray(DATA.stages) ? DATA.stages : [];
+      const doneStages = stages.filter((s) => s.status === 'done').length;
+      const pct = stages.length ? Math.round((doneStages / stages.length) * 100) : 0;
+      document.getElementById('stage-ratio').textContent = stages.length ? `${doneStages}/${stages.length} (${pct}%)` : t.stagesNone;
+      document.getElementById('stage-bar').style.width = `${pct}%`;
+      const stageList = document.getElementById('stage-list');
+      stageList.innerHTML = stages.length
+        ? stages.map((s) => {
+            const icon = s.status === 'done' ? '✓' : s.status === 'active' ? '●' : '○';
+            const badgeStyle = s.status === 'done'
+              ? 'color: var(--success); border-color: var(--success);'
+              : s.status === 'active'
+                ? 'color: var(--warning); border-color: var(--warning);'
+                : 'color: var(--muted-foreground); border-color: var(--border);';
+            return `<li class="flex items-start gap-2.5 text-xs"><span class="inline-flex items-center justify-center w-5 h-5 rounded-full border shrink-0 font-mono" style="${badgeStyle}">${icon}</span><div class="min-w-0 flex-1"><div class="font-medium text-[var(--foreground)]">${esc(s.label)}</div>${s.detail ? `<div class="text-[var(--muted-foreground)] mt-0.5">${esc(s.detail)}</div>` : ''}</div></li>`;
+          }).join('')
+        : `<li class="text-xs text-[var(--muted-foreground)]">${esc(t.stagesEmpty)}</li>`;
+
+      // Tool bars
+      document.getElementById('lbl-tool-dist').textContent = t.toolDistTitle;
+      const toolEntries = Object.entries(DATA.toolCounts || {}).sort((a, b) => b[1] - a[1]);
+      const maxTool = toolEntries.length ? Math.max(...toolEntries.map(([, v]) => v)) : 1;
+      const totalTools = toolEntries.reduce((s, [, v]) => s + v, 0);
+      document.getElementById('tool-total-label').textContent = t.toolTotal(totalTools);
+      document.getElementById('tool-bars').innerHTML = toolEntries.length
+        ? toolEntries.map(([name, count], idx) => {
+            const w = Math.max(8, Math.round((count / maxTool) * 100));
+            const colorVar = CHART_VARS[idx % CHART_VARS.length];
+            return `<div class="space-y-1"><div class="flex items-center justify-between text-xs gap-2"><span class="font-mono text-[var(--foreground)] truncate">${esc(name)}</span><span class="font-mono tabular-nums text-[var(--muted-foreground)] shrink-0">${esc(t.toolCount(count))}</span></div><div class="w-full h-2.5 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full rounded-full" style="width: ${w}%; background-color: var(${colorVar});"></div></div></div>`;
+          }).join('')
+        : `<div class="text-xs text-[var(--muted-foreground)]">${esc(t.toolEmpty)}</div>`;
+
+      // Quick Commands
+      document.getElementById('lbl-quick-cmds').textContent = t.quickTitle;
+      document.getElementById('lbl-quick-sub').textContent = t.quickSub;
+      const quickCmdsEl = document.getElementById('quick-cmds');
+      quickCmdsEl.innerHTML = t.quickCmds.map((c) => `<button type="button" data-copy-cmd="${esc(c.cmd)}" class="min-h-[44px] px-3 py-2 rounded-xl bg-[var(--background)] border border-[var(--card-border)] text-left hover:border-[var(--primary)] transition-colors"><div class="font-mono text-xs font-semibold text-[var(--foreground)]">${esc(c.cmd)}</div><div class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(c.label)}</div></button>`).join('');
+      quickCmdsEl.querySelectorAll('[data-copy-cmd]').forEach((b) => {
+        b.addEventListener('click', () => copyText(b.dataset.copyCmd, tr().copiedCmd(b.dataset.copyCmd)));
+      });
+
+      // Timeline
+      document.getElementById('timeline-search').placeholder = t.searchPlaceholder;
+      updateFilterChips();
+      renderTimeline();
+
+      // Files & Artifacts
+      document.getElementById('lbl-files-title').textContent = t.filesTitle;
+      const git = DATA.git || {};
+      document.getElementById('git-branch-badge').textContent = git.isRepo ? `git: ${git.branch}` : t.noGitRepo;
+      const allFiles = getAllFiles();
+      document.getElementById('files-list').innerHTML = allFiles.length
+        ? allFiles.map((f) => `<div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] flex items-start justify-between gap-2"><div class="min-w-0 flex-1"><div class="text-xs font-mono text-[var(--foreground)] truncate" title="${esc(f.path)}">${esc(f.path)}</div>${f.note ? `<div class="text-xs text-[var(--muted-foreground)] mt-0.5">${esc(f.note)}</div>` : ''}</div><div class="flex items-center gap-1.5 shrink-0 font-mono text-xs">${Number.isFinite(f.added) ? `<span style="color: var(--success);">+${f.added}</span>` : ''}${Number.isFinite(f.deleted) ? `<span style="color: var(--error);">-${f.deleted}</span>` : ''}<span class="px-2 py-0.5 rounded-md bg-[var(--secondary)] text-[var(--secondary-foreground)]">${esc(f.tag)}</span></div></div>`).join('')
+        : `<div class="text-xs text-[var(--muted-foreground)]">${esc(t.filesEmpty)}</div>`;
+
+      document.getElementById('lbl-artifacts-title').textContent = t.artifactsTitle;
+      const artifacts = Array.isArray(DATA.artifacts) ? DATA.artifacts : [];
+      document.getElementById('artifacts-count-label').textContent = t.artifactsCount(artifacts.length);
+      document.getElementById('artifacts-list').innerHTML = artifacts.length
+        ? artifacts.map((a) => `<div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--card-border)] space-y-1"><div class="flex items-center justify-between gap-2"><span class="text-xs font-mono font-medium text-[var(--foreground)] break-all">${esc(a.name)}</span><span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">${formatBytes(a.sizeBytes)}</span></div>${a.summary ? `<div class="text-xs text-[var(--muted-foreground)]">${esc(a.summary)}</div>` : ''}</div>`).join('')
+        : `<div class="text-xs text-[var(--muted-foreground)]">${esc(t.artifactsEmpty)}</div>`;
+
+      // Export & Fork
+      document.getElementById('lbl-fork-title').textContent = t.forkTitle;
+      document.getElementById('lbl-fork-desc').textContent = t.forkDesc;
+      document.getElementById('lbl-fork-from').textContent = t.forkFrom;
+      document.getElementById('lbl-chk-decisions').textContent = t.chkDecisions;
+      document.getElementById('lbl-chk-files').textContent = t.chkFiles;
+      document.getElementById('lbl-chk-constraints').textContent = t.chkConstraints;
+      document.getElementById('lbl-chk-next').textContent = t.chkNext;
+      document.getElementById('fork-custom-goal').placeholder = t.forkGoalPh;
+      document.getElementById('btn-copy-fork').textContent = t.btnCopyFork;
+      document.getElementById('btn-dl-fork').textContent = t.btnDlFork;
+      document.getElementById('lbl-md-title').textContent = t.mdTitle;
+      document.getElementById('btn-copy-md').textContent = t.btnCopyMd;
+      document.getElementById('btn-dl-md').textContent = t.btnDlMd;
+
+      const forkSelect = document.getElementById('fork-from-turn');
+      const prevForkVal = forkSelect.value || 'all';
+      const turnsArr = Array.isArray(DATA.turns) ? DATA.turns : [];
+      forkSelect.innerHTML = `<option value="all">${esc(t.forkAllOpt(turnsArr.length))}</option>` +
+        turnsArr.map((item) => `<option value="${esc(item.index)}">${esc(t.forkFromOpt(item.index, (item.user || '').slice(0, 32)))}</option>`).join('');
+      forkSelect.value = prevForkVal;
+      refreshExportViews();
+
+      // Prompt Enhancer & Userscript
+      document.getElementById('lbl-pe-title').textContent = t.peTitle;
+      document.getElementById('lbl-pe-desc').textContent = t.peDesc;
+      document.getElementById('pe-draft').placeholder = t.pePh;
+      const peType = document.getElementById('pe-type');
+      const prevType = peType.value || 'feature';
+      peType.innerHTML = t.peTypes.map(([v, label]) => `<option value="${v}">${esc(label)}</option>`).join('');
+      peType.value = prevType;
+      const peDepth = document.getElementById('pe-depth');
+      const prevDepth = peDepth.value || 'compact';
+      peDepth.innerHTML = t.peDepths.map(([v, label]) => `<option value="${v}">${esc(label)}</option>`).join('');
+      peDepth.value = prevDepth;
+      document.getElementById('btn-copy-pe').textContent = t.btnCopyPe;
+      renderEnhancedPrompt();
+
+      document.getElementById('lbl-us-title').textContent = t.usTitle;
+      document.getElementById('lbl-us-desc').textContent = t.usDesc;
+      document.getElementById('btn-copy-us').textContent = t.btnCopyUs;
+      document.getElementById('btn-dl-us').textContent = t.btnDlUs;
+      document.getElementById('lbl-us-summary').textContent = t.usSummary;
+      document.getElementById('us-code').textContent = document.getElementById('userscript-raw').textContent.trim();
+
+      const ts = DATA.generatedAt ? new Date(DATA.generatedAt).toLocaleString(t.locale) : '';
+      document.getElementById('footer-meta').textContent = t.footer(ts);
+    }
+
+    // Event bindings
+    document.getElementById('lang-select').addEventListener('change', (e) => {
+      langPref = e.target.value;
+      try { localStorage.setItem(LANG_STORAGE_KEY, langPref); } catch {}
+      renderAll();
+    });
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setActiveTab(btn.dataset.tab));
+    });
+    document.querySelectorAll('.filter-chip').forEach((chip) => {
+      chip.addEventListener('click', () => { activeCat = chip.dataset.cat; updateFilterChips(); renderTimeline(); });
+    });
+    document.getElementById('timeline-search').addEventListener('input', renderTimeline);
+    ['fork-from-turn', 'fork-inc-decisions', 'fork-inc-files', 'fork-inc-constraints', 'fork-inc-next', 'fork-custom-goal']
+      .forEach((id) => document.getElementById(id).addEventListener('input', refreshExportViews));
+    document.getElementById('btn-copy-fork').addEventListener('click', () => copyText(buildForkPrompt(), tr().copiedFork));
+    document.getElementById('btn-dl-fork').addEventListener('click', () => downloadFile('fork_handoff.md', buildForkPrompt()));
+    document.getElementById('btn-copy-md').addEventListener('click', () => copyText(buildFullMarkdown(), tr().copiedMd));
+    document.getElementById('btn-dl-md').addEventListener('click', () => downloadFile('session_export.md', buildFullMarkdown()));
+    ['pe-draft', 'pe-type', 'pe-depth'].forEach((id) => document.getElementById(id).addEventListener('input', renderEnhancedPrompt));
+    document.getElementById('btn-copy-pe').addEventListener('click', () => copyText(document.getElementById('pe-output').textContent, tr().copiedPe));
+    document.getElementById('btn-copy-us').addEventListener('click', () => copyText(document.getElementById('us-code').textContent, tr().copiedUs));
+    document.getElementById('btn-dl-us').addEventListener('click', () => downloadFile('agy-mobile-powertools.user.js', document.getElementById('us-code').textContent, 'application/javascript;charset=utf-8'));
+
+    renderAll();
+  </script>
+</body>
+</html>
