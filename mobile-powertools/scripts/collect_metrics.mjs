@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Mobile Powertools — Session & Workspace Telemetry Collector (v1.1.0)
- * Zero external dependencies (Node.js >= 22).
+ * Mobile Powertools — Session & Workspace Telemetry Collector (v1.2.0)
+ * Zero external dependencies (Node.js >= 18).
  *
  * Collects real workspace git stats, artifact listings, optional transcript.jsonl
  * data (if materialized on disk), and merges with agent-provided session JSON.
@@ -10,46 +10,66 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { basename, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-function parseArgs(argv) {
-  const args = {};
+export function parseArgs(argv) {
+  const args = { _: [] };
   for (let i = 0; i < argv.length; i += 1) {
-    const key = argv[i];
-    if (key.startsWith('--')) {
-      const name = key.slice(2);
-      const next = argv[i + 1];
-      if (!next || next.startsWith('--')) {
-        args[name] = true;
+    const token = argv[i];
+    if (token.startsWith('--')) {
+      const eqIdx = token.indexOf('=');
+      if (eqIdx !== -1) {
+        args[token.slice(2, eqIdx)] = token.slice(eqIdx + 1);
       } else {
-        args[name] = next;
+        const name = token.slice(2);
+        const next = argv[i + 1];
+        if (!next || next.startsWith('-')) {
+          args[name] = true;
+        } else {
+          args[name] = next;
+          i += 1;
+        }
+      }
+    } else if (token.startsWith('-') && token.length === 2) {
+      const flag = token.slice(1);
+      const next = argv[i + 1];
+      if (!next || next.startsWith('-')) {
+        args[flag] = true;
+      } else {
+        args[flag] = next;
         i += 1;
       }
+    } else {
+      args._.push(token);
     }
   }
   return args;
 }
 
-function safeExec(cmd, cmdArgs, cwd) {
+function safeExec(cmd, cmdArgs, cwd, { keepLeading = false } = {}) {
   try {
-    return execFileSync(cmd, cmdArgs, {
+    const out = execFileSync(cmd, cmdArgs, {
       cwd,
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
       timeout: 4000,
-    }).trim();
+    });
+    return keepLeading ? out.replace(/[\r\n]+$/, '') : out.trim();
   } catch {
     return '';
   }
 }
 
-function collectGitInfo(cwd) {
+export function collectGitInfo(cwd) {
   const inside = safeExec('git', ['rev-parse', '--is-inside-work-tree'], cwd);
   if (inside !== 'true') {
     return { isRepo: false, branch: null, repoName: null, changes: [], recentCommits: [] };
   }
   const topLevel = safeExec('git', ['rev-parse', '--show-toplevel'], cwd);
-  const branch = safeExec('git', ['rev-parse', '--abbrev-ref', 'HEAD'], cwd) || 'HEAD';
-  const statusRaw = safeExec('git', ['status', '--porcelain'], cwd);
+  const symBranch = safeExec('git', ['symbolic-ref', '--short', 'HEAD'], cwd);
+  const revBranch = safeExec('git', ['rev-parse', '--abbrev-ref', 'HEAD'], cwd);
+  const branch = symBranch || (revBranch && revBranch !== 'HEAD' ? revBranch : 'HEAD');
+  const statusRaw = safeExec('git', ['status', '--porcelain'], cwd, { keepLeading: true });
   const diffStatRaw = safeExec('git', ['diff', '--numstat'], cwd);
   const stagedStatRaw = safeExec('git', ['diff', '--cached', '--numstat'], cwd);
 
@@ -97,7 +117,7 @@ function collectGitInfo(cwd) {
   };
 }
 
-function collectArtifacts(artifactDir) {
+export function collectArtifacts(artifactDir) {
   if (!artifactDir || !existsSync(artifactDir)) return [];
   const entries = [];
   for (const name of readdirSync(artifactDir)) {
@@ -129,7 +149,7 @@ function collectArtifacts(artifactDir) {
   return entries.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
-function parseTranscriptIfPresent(artifactDir) {
+export function parseTranscriptIfPresent(artifactDir) {
   if (!artifactDir) return { available: false, lineCount: 0, toolCounts: {} };
   const transcriptPath = join(artifactDir, '.system_generated', 'logs', 'transcript.jsonl');
   if (!existsSync(transcriptPath)) {
@@ -158,20 +178,19 @@ function parseTranscriptIfPresent(artifactDir) {
   }
 }
 
-function main() {
-  const args = parseArgs(process.argv.slice(2));
-  const cwd = resolve(args.cwd || process.cwd());
-  const artifactDir = args['artifact-dir'] ? resolve(args['artifact-dir']) : '';
-  const sessionJsonPath = args['session-json'] ? resolve(args['session-json']) : '';
+export function collectMetrics({ cwd = process.cwd(), artifactDir = '', sessionJsonPath = '', platform = '' } = {}) {
+  const resolvedCwd = resolve(cwd || process.cwd());
+  const resolvedArtifactDir = artifactDir ? resolve(artifactDir) : '';
+  const resolvedSessionJson = sessionJsonPath ? resolve(sessionJsonPath) : '';
 
   let sessionInput = {};
-  if (sessionJsonPath && existsSync(sessionJsonPath)) {
-    sessionInput = JSON.parse(readFileSync(sessionJsonPath, 'utf8'));
+  if (resolvedSessionJson && existsSync(resolvedSessionJson)) {
+    sessionInput = JSON.parse(readFileSync(resolvedSessionJson, 'utf8'));
   }
 
-  const git = collectGitInfo(cwd);
-  const artifacts = collectArtifacts(artifactDir);
-  const transcript = parseTranscriptIfPresent(artifactDir);
+  const git = collectGitInfo(resolvedCwd);
+  const artifacts = collectArtifacts(resolvedArtifactDir);
+  const transcript = parseTranscriptIfPresent(resolvedArtifactDir);
 
   const turns = Array.isArray(sessionInput.turns) ? sessionInput.turns : [];
   const toolCounts = { ...(transcript.toolCounts || {}) };
@@ -191,13 +210,13 @@ function main() {
 
   const totalToolCalls = Object.values(toolCounts).reduce((sum, n) => sum + Number(n || 0), 0);
 
-  const payload = {
+  return {
     generatedAt: new Date().toISOString(),
     title: sessionInput.title || '',
     subtitle: sessionInput.subtitle || '',
     environment: {
-      platform: sessionInput.platform || 'Android PWA / Cloud VM',
-      cwd,
+      platform: platform || sessionInput.platform || 'Android PWA / CLI / Cloud VM',
+      cwd: resolvedCwd,
       transcriptOnDisk: transcript.available,
       transcriptLines: transcript.lineCount,
     },
@@ -217,8 +236,19 @@ function main() {
     extraFiles: Array.isArray(sessionInput.extraFiles) ? sessionInput.extraFiles : [],
     artifacts,
   };
-
-  process.stdout.write(JSON.stringify(payload, null, 2));
 }
 
-main();
+function main() {
+  const args = parseArgs(process.argv.slice(2));
+  const payload = collectMetrics({
+    cwd: args.cwd || process.cwd(),
+    artifactDir: args['artifact-dir'] || '',
+    sessionJsonPath: args['session-json'] || '',
+    platform: args.platform || '',
+  });
+  process.stdout.write(`${JSON.stringify(payload, null, 2)}\n`);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main();
+}

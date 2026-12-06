@@ -2,15 +2,16 @@
 
 # ⚡ Agy Mobile Powertools
 
-**Mobile-first Antigravity Powertools for Android PWA & narrow screens (`360px–412px`)**  
-**專為 Android PWA 與窄屏手機（`360px–412px`）打造的 Antigravity 行動增強套件**
+**Universal Mobile & CLI Powertools for Antigravity (Android PWA & CLI), Gemini CLI, Claude Code, Codex CLI & Termux**  
+**一套通吃 Android PWA、Antigravity CLI、Gemini CLI、Claude Code、Codex CLI 與終端機的零依賴增強套件**
 
-[![Version](https://img.shields.io/badge/version-v1.1.0-6366f1?style=flat-square)](mobile-powertools/SKILL.md)
-[![Viewport](https://img.shields.io/badge/mobile-360px--412px-0ea5e9?style=flat-square)](#screenshots--ui-預覽)
+[![Version](https://img.shields.io/badge/version-v1.2.0-6366f1?style=flat-square)](mobile-powertools/SKILL.md)
+[![Runtime](https://img.shields.io/badge/runtime-PWA%20%2B%20Universal%20CLI-0ea5e9?style=flat-square)](#platform-compatibility)
+[![Zero Deps](https://img.shields.io/badge/dependencies-0%20(Node%20%3E%3D%2018)-22c55e?style=flat-square)](#cli-usage-agy-pt)
 [![Languages](https://img.shields.io/badge/i18n-EN%20%7C%20%E7%B9%81%E9%AB%94%E4%B8%AD%E6%96%87%20%7C%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-10b981?style=flat-square)](#language-policy)
 [![License: MIT](https://img.shields.io/badge/license-MIT-f59e0b?style=flat-square)](LICENSE)
 
-[English](#english) · [繁體中文](#繁體中文) · [Agent Install Guide / AI 安裝指南](docs/INSTALL_AGENT.md) · [Skill Definition](mobile-powertools/SKILL.md)
+[English](#english) · [繁體中文](#繁體中文) · [Install Guide / 安裝指南](docs/INSTALL_AGENT.md) · [Skill Source](mobile-powertools/SKILL.md)
 
 </div>
 
@@ -18,8 +19,8 @@
 
 ## Screenshots · UI 預覽
 
-Rendered at **390px mobile viewport** (`2x` Retina DPR) across **Dark & Light themes** with zero horizontal overflow:  
-以下為 **390px 手機窄屏**（深色／淺色主題、零橫向溢出）實際渲染截圖：
+Rendered at **390px mobile viewport** (`2x` Retina DPR) directly from `agy-pt dashboard --standalone` across **Dark & Light themes** with zero horizontal overflow:  
+以下為由 `agy-pt dashboard --standalone` 直接產出，於 **390px 手機窄屏**（深／淺色主題、零橫向溢出）渲染的實際截圖：
 
 <table>
   <tr>
@@ -60,119 +61,136 @@ Rendered at **390px mobile viewport** (`2x` Retina DPR) across **Dark & Light th
 
 ## English
 
-### Why Agy Mobile Powertools?
+### One Suite for Mobile PWA & Every CLI
 
-Using Antigravity on a `360px–412px` Android phone screen (especially inside Chrome's native WebAPK PWA, where browser extensions cannot run) comes with real friction: wide Markdown tables overflow horizontally, long sessions become hard to track, typing detailed engineering prompts on a phone keyboard is tedious, and branching cleanly into a fresh chat requires manual copy-paste.
+Whether you code from an **Android Chrome PWA** (`360px–412px`), **Antigravity CLI**, **Gemini CLI**, **Claude Code**, **Codex CLI**, or directly inside **Termux / SSH**, **Agy Mobile Powertools v1.2.0** adapts automatically from one unified zero-dependency package:
 
-**Agy Mobile Powertools** solves these natively as an **Antigravity Skill** (with an optional Userscript for extension-capable mobile browsers):
-
-- **Works 100% natively in Android Chrome PWA** — Modes 1–4 require zero browser extensions.
-- **Phone-first `360px–412px` ergonomics** — 44px touch targets, horizontally scrollable tab bars, no wide tables, and zero horizontal overflow.
-- **Automatic Dark & Light theme parity** — built strictly with Antigravity semantic CSS variables.
-- **Zero-dependency telemetry** — [`collect_metrics.mjs`](mobile-powertools/scripts/collect_metrics.mjs) uses built-in Node.js modules only (`git status`, `git diff --numstat`, artifact discovery, and optional `transcript.jsonl` parsing).
-- **Auto-following trilingual UI** — automatically adapts to **English**, **繁體中文**, and **简体中文**.
+- **100% native in Android Chrome PWA** — Modes 1–4 require zero browser extensions.
+- **Full CLI support (`agy-pt`)** — narrow-screen ANSI status cards, self-themed standalone HTML dashboard (`--standalone`), Markdown export, Fork Handoff builder, and workspace-aware Prompt Enhancer.
+- **Cross-agent `SKILL.md` compatibility** — works out of the box with Antigravity, Gemini CLI, Claude Code, Codex CLI, and OpenCode.
+- **Dual-mode theming** — `--host` inherits Antigravity `generative_ui` semantic CSS variables cleanly; `--standalone` injects automatic `@media (prefers-color-scheme)` light & dark themes for any standard browser.
+- **Auto-following trilingual UI & CLI** — **English**, **繁體中文**, and **简体中文**.
 
 ---
 
-### Core Features (5 Modes)
+### Core Features (5 Modes + Standalone CLI)
 
 #### 1. Mobile Compact Layout & Codex-Style Stage Updates (`pt compact`)
-- Keeps responses scannable on narrow screens: 1–3 sentence paragraphs, bold bullet lead-ins, and **never** more than 3 table columns.
-- Moves long diffs, code blocks, and full reports into Artifacts instead of flooding mobile scrollback.
-- Reports multi-step work with crisp milestones (`① Inspect → ② Edit → ③ Verify`) and a single-line execution footer:
+- Scannable on `360px` phones and `40–60` column terminals: short paragraphs, bold bullets, and **never** more than 3 table columns.
+- Crisp stage progress milestones (`① Inspect → ② Edit → ③ Verify`) with a single-line execution footer:
   ```text
   ⚡ Stage done · 6 tool calls · 3 files · Check: passed · Next: Open PR
   ```
 
-#### 2. Interactive Mobile Session Dashboard (`pt dashboard` / `pt status`)
-- Runs [`scripts/collect_metrics.mjs`](mobile-powertools/scripts/collect_metrics.mjs) to aggregate real session turns, stage progress, tool call counts, git file diffs, and generated artifacts.
-- Renders [`references/dashboard-template.html`](mobile-powertools/references/dashboard-template.html) as a standalone full-screen `generative_ui` HTML artifact with 5 mobile-friendly tabs:
-  - **📊 Overview** — 2×2 KPI cards, Stage Progress bar & checklist, Tool Call Breakdown chart, and One-Tap Quick Triggers.
-  - **🕒 Timeline** — live keyword search, category chips (`All`, `Research`, `Build`, `Decision`), and turn details with tool tags.
-  - **📁 Files** — active Git branch badge, modified files with `+added` / `-deleted` line counts, and session Artifacts list.
-  - **🌿 Fork / Export** — interactive Fork Handoff Builder & full session Markdown export with one-tap Copy and Download `.md`.
-  - **🛠️ Tools** — offline Mobile Prompt Enhancer & bundled Android Browser Userscript viewer/downloader.
-- Need something even lighter? Trigger `pt status` for a flush inline telemetry strip (`<= 280px` tall) embedded directly in chat.
+#### 2. Interactive Mobile Dashboard & Narrow-Terminal Status (`pt dashboard` / `pt status`)
+- Powered by [`scripts/collect_metrics.mjs`](mobile-powertools/scripts/collect_metrics.mjs) and [`scripts/agy-pt.mjs`](mobile-powertools/scripts/agy-pt.mjs) (zero npm dependencies, Node.js >= 18).
+- **In Antigravity Web / Android PWA**: renders the 5-tab `generative_ui` HTML artifact (`--host`) or flush `<= 280px` inline `<agent-embed>` status strip.
+- **In CLI / Termux**: prints a compact ANSI terminal status card (`agy-pt status`) or writes a self-themed standalone HTML dashboard (`agy-pt dashboard --standalone`) that opens cleanly in any browser.
+- **5 Interactive Tabs**: `📊 Overview`, `🕒 Timeline`, `📁 Files`, `🌿 Fork / Export`, `🛠️ Tools`.
 
 #### 3. One-Tap Markdown Export & Fork Handoff (`pt export` / `pt fork`)
-- **`pt export`**: Generates a clean, structured Markdown artifact (`session_export.md`) containing metadata, executive summary, turn-by-turn digest, modified files, and open next steps.
-- **`pt fork`**: Builds a self-contained **Fork Handoff Pack** (choose starting turn, confirmed decisions, related files, constraints, next steps, and optional new goal) ready to paste into a brand-new conversation with zero context drift.
+- **`pt export` / `agy-pt export`**: Clean Markdown log with metadata, git branch, modified files (`+added/-deleted`), recent commits, turns, and decisions.
+- **`pt fork` / `agy-pt fork`**: Self-contained **Fork Handoff Pack** (filter by `--from <turn>`, optional `--goal`, decisions, files, constraints, next steps) ready to paste into a fresh chat or CLI session.
 
-#### 4. Lazy Mobile Prompt Enhancer (`pt enhance: <draft>`)
-- Type a quick rough note on your phone (e.g., `pt enhance: fix checkout button overflow on 390px phones`).
-- Inspects workspace files if connected and returns **two ready-to-run options** before executing:
-  1. **Compact Ready-to-Run** (3–5 lines: goal, scope, acceptance check).
-  2. **Full Engineering Spec** (goal, context, constraints, edge cases, verification plan).
-- Also available interactively inside the Dashboard's **🛠️ Tools** tab.
+#### 4. Lazy Mobile & CLI Prompt Enhancer (`pt enhance: <draft>`)
+- Turns a rough phone/CLI draft into **Compact Ready-to-Run** or **Full Engineering Spec** prompts while automatically attaching current Git repo, branch, and active file context.
 
 #### 5. Optional Android Browser Userscript (`pt userscript`)
-- Bundled at [`assets/agy-mobile-powertools.user.js`](mobile-powertools/assets/agy-mobile-powertools.user.js) for **Firefox for Android**, **Edge Android**, **Quetta**, or **Lemur** with Violentmonkey / Tampermonkey.
-- Adds compact mobile CSS, horizontal `<pre>`/`<table>` scroll guards, optional user-message border tint, optional Chinese UI chrome translation, a draggable floating `⚡` FAB with a bottom-sheet page outline jumper, and one-tap `pt` command chips.
-- **Privacy-first**: 100% client-side, zero network requests, zero credential access.
+- Bundled at [`assets/agy-mobile-powertools.user.js`](mobile-powertools/assets/agy-mobile-powertools.user.js) for **Firefox for Android**, **Edge Android**, **Quetta**, or **Lemur** (+ Violentmonkey / Tampermonkey).
+- Adds compact mobile CSS, horizontal overflow guards, optional Chinese UI localization, draggable floating `⚡` FAB outline jumper, and one-tap `pt` command chips. *(Automatically skipped in terminal CLI environments.)*
+
+---
+
+### CLI Usage (`agy-pt`)
+
+Run directly from any terminal, SSH session, Termux, or AI CLI tool:
+
+```bash
+# Compact narrow-terminal status card (auto-detects locale & terminal width)
+npx github:nmxmak/agy-mobile-powertools status
+
+# Or after `npm link`:
+agy-pt status --lang en
+agy-pt status --json
+
+# Build a self-themed standalone HTML dashboard (opens cleanly in any browser)
+agy-pt dashboard --standalone --out ./powertools_dashboard.html
+
+# Export session/workspace Markdown or generate a Fork Handoff prompt
+agy-pt export --out ./session_export.md
+agy-pt fork --from 2 --goal "Add dark-mode regression tests"
+
+# Expand a rough draft with live git context
+agy-pt enhance "fix 390px checkout overflow" --type bug --style compact
+```
+
+Example narrow-terminal `agy-pt status` output:
+
+```text
+────────────────────────────────────────────────────
+⚡ agy-mobile-powertools  v1.2.0
+git:main  ·  /home/antigravity/nmxmak/agy-mobile-p…
+────────────────────────────────────────────────────
+Turns 4  Tools 21  Files 4  Artifacts 3
+
+Stages  [█████████░░░] 3/4 (75%)
+  ✓ Inspect 390px layout overflow
+  ✓ Refactor responsive cards & touch targets
+  ✓ Add Playwright mobile regression tests
+  ● Prepare PR summary & fork handoff
+
+Changed Files (3)
+  [M] src/components/CheckoutSummary.tsx +48/-31
+  [M] src/components/ActionBar.tsx +22/-14
+  [A] tests/mobile-checkout.spec.ts +94/-0
+────────────────────────────────────────────────────
+```
 
 ---
 
 ### Language Policy
 
-- **Chat & Markdown outputs**: Automatically mirror whatever language or dialect you write in (English, Traditional Chinese / Cantonese, Simplified Chinese, Japanese, etc.).
-- **Interactive Dashboard & Userscript**: Automatically detect your phone/browser locale via `navigator.languages`:
-  - `zh-HK` / `zh-TW` / `zh-MO` / `zh-Hant` → **繁體中文**
-  - `zh-CN` / `zh-SG` / `zh-Hans` → **简体中文**
-  - All other locales → **English**
-- Includes a one-tap **`🌐 Auto / EN / 繁中 / 简中`** switcher in the header (persisted in `localStorage` and overridable via `?lang=en|zh-Hant|zh-Hans`).
+- **Chat, CLI & Markdown**: Mirrors the user's conversation language; `agy-pt` auto-detects `LC_ALL` / `LC_MESSAGES` / `LANG` (overridable with `--lang en|zh-Hant|zh-Hans`).
+- **Interactive Dashboard & Userscript**: Auto-detects `navigator.languages` (`zh-HK`/`zh-TW`/`zh-Hant` → 繁體中文, `zh-CN`/`zh-SG`/`zh-Hans` → 简体中文, all others → English) with a header **`🌐 Auto / EN / 繁中 / 简中`** switcher.
 
 ---
 
 ### Quick Trigger Commands
 
-| Command (EN) | Command (繁 / 简) | Action |
+| Chat Trigger (EN / 繁 / 简) | CLI Command | Action |
 | --- | --- | --- |
-| `pt dashboard` | `pt 面板` / `睇面板` | Build & open the standalone 5-tab Mobile Dashboard |
-| `pt status` | `pt 狀態` / `pt 状态` | Render a compact inline telemetry strip (`<= 280px`) |
-| `pt compact` | `pt 簡潔` / `pt 简洁` | Enable Mobile Compact layout & Codex-style stage updates |
-| `pt export` | `pt 匯出` / `pt 导出` | Export current session summary & log as Markdown |
-| `pt fork` | `pt 分支` | Build a copy-ready Fork Handoff Pack for a new chat |
-| `pt enhance: <draft>` | `pt 增強: <草稿>` / `pt 增强: <草稿>` | Expand a rough phone draft into structured prompts |
-| `pt userscript` | `pt 腳本` / `pt 脚本` | Show bundled Android browser Userscript & setup notes |
-| `pt help` | `pt 幫助` / `pt 帮助` | Show the compact mobile command cheatsheet |
+| `pt dashboard` / `pt 面板` | `agy-pt dashboard` | Build 5-tab Mobile Dashboard (`--host` in PWA, `--standalone` in CLI) |
+| `pt status` / `pt 狀態` | `agy-pt status` | Compact inline telemetry strip (PWA) or narrow terminal card (CLI) |
+| `pt compact` / `pt 簡潔` | — | Enable Mobile Compact layout & Codex-style stage updates |
+| `pt export` / `pt 匯出` | `agy-pt export` | Export current session & workspace summary as Markdown |
+| `pt fork` / `pt 分支` | `agy-pt fork` | Build a copy-ready Fork Handoff Pack for a new session |
+| `pt enhance: <draft>` / `pt 增強: <草稿>` | `agy-pt enhance <draft>` | Expand a rough draft into structured prompts with git context |
+| `pt userscript` / `pt 腳本` | — | Show bundled Android browser Userscript (Web only) |
+| `pt help` / `pt 幫助` | `agy-pt help` | Show compact command cheatsheet |
 
 ---
 
 ### Platform Compatibility
 
-| Platform | Skill Modes 1–4 (Native) | Mode 5 (Userscript) | Notes |
-| --- | :---: | :---: | --- |
-| **Android Chrome WebAPK PWA** | ✅ Full | ❌ Not supported | Chrome WebAPK does not load browser extensions; Modes 1–4 run natively. |
-| **Firefox / Edge Android** (+ Violentmonkey / Tampermonkey) | ✅ Full | ✅ Full | Full native Skill + client-side compact CSS, FAB & outline jumper. |
-| **Quetta / Lemur Android** | ✅ Full | ✅ Full | Supports Userscript managers alongside full native Skill features. |
-| **Desktop Web** | ✅ Full | ✅ Full | Responsive dashboard scales smoothly up to `max-w-3xl`. |
+| Platform | Skill Modes 1–4 | Standalone CLI (`agy-pt`) | Mode 5 (Userscript) |
+| --- | :---: | :---: | :---: |
+| **Android Chrome WebAPK PWA** | ✅ Native | ✅ In Cloud VM | ❌ Chrome PWA blocks extensions |
+| **Firefox / Edge / Quetta / Lemur Android** | ✅ Native | ✅ In Cloud VM | ✅ Full support |
+| **Antigravity CLI** | ✅ Auto CLI fallback | ✅ Native | ➖ Not needed |
+| **Gemini CLI / Claude Code / Codex CLI** | ✅ Standard `SKILL.md` | ✅ Native | ➖ Not needed |
+| **Direct Terminal / Android Termux / SSH** | — | ✅ Native (Node >= 18) | ➖ Not needed |
+| **Desktop Web** | ✅ Native | ✅ Native | ✅ Full support |
 
 ---
 
 ### Quick Install
 
-#### Option 1 — Ask your Antigravity Agent to install (Fastest)
-
-Send this prompt in any Antigravity chat:
-
-```text
-Install the `mobile-powertools` skill from https://github.com/nmxmak/agy-mobile-powertools following docs/INSTALL_AGENT.md, then verify with list_skills and lookup_skill.
-```
-
-See the full step-by-step agent specification in [`docs/INSTALL_AGENT.md`](docs/INSTALL_AGENT.md).
-
-#### Option 2 — Local copy
-
-```bash
-git clone --depth 1 https://github.com/nmxmak/agy-mobile-powertools.git
-mkdir -p ~/.gemini/skills
-cp -R agy-mobile-powertools/mobile-powertools ~/.gemini/skills/mobile-powertools
-```
-
-#### Option 3 — Optional Userscript direct install
-
-Install in Violentmonkey / Tampermonkey on Firefox or Edge Android:  
-[`mobile-powertools/assets/agy-mobile-powertools.user.js`](https://raw.githubusercontent.com/nmxmak/agy-mobile-powertools/main/mobile-powertools/assets/agy-mobile-powertools.user.js)
+- **Antigravity (Web / PWA / CLI)**: Send in chat:
+  ```text
+  Install or upgrade the `mobile-powertools` skill from https://github.com/nmxmak/agy-mobile-powertools following docs/INSTALL_AGENT.md, then verify with list_skills, lookup_skill, and `npm test`.
+  ```
+- **Gemini CLI / Claude Code / Codex CLI / Termux**: See copy-paste commands in [`docs/INSTALL_AGENT.md`](docs/INSTALL_AGENT.md).
+- **Userscript (Firefox/Edge Android)**: [`agy-mobile-powertools.user.js`](https://raw.githubusercontent.com/nmxmak/agy-mobile-powertools/main/mobile-powertools/assets/agy-mobile-powertools.user.js).
 
 ---
 
@@ -180,146 +198,118 @@ Install in Violentmonkey / Tampermonkey on Firefox or Edge Android:
 
 ```text
 agy-mobile-powertools/
-├── README.md                                  # Bilingual overview & visual showcase
+├── README.md                                  # Bilingual overview, CLI examples & 390px previews
 ├── LICENSE                                    # MIT License
+├── package.json                               # Zero-dependency package exposing `agy-pt` bin & `npm test`
+├── tests/
+│   └── cli.test.mjs                           # Automated Node.js test suite (node:test)
 ├── docs/
-│   ├── INSTALL_AGENT.md                       # Step-by-step AI Agent & manual install guide
+│   ├── INSTALL_AGENT.md                       # Install guide for Antigravity, Gemini/Claude/Codex CLI & Termux
 │   └── images/
 │       ├── dashboard-overview-dark.png        # 390px Overview tab (Dark)
 │       ├── dashboard-timeline-light.png       # 390px Timeline tab (Light)
 │       ├── dashboard-fork-export-dark.png     # 390px Fork / Export tab (Dark)
 │       └── dashboard-tools-light.png          # 390px Tools tab (Light)
-└── mobile-powertools/                         # Ready-to-install Antigravity Skill directory
-    ├── SKILL.md                               # Skill manifest, language policy & 5 operating modes
+└── mobile-powertools/                         # Universal Agent Skill directory
+    ├── SKILL.md                               # Skill manifest, Web/CLI auto-detection & 5 modes
     ├── assets/
-    │   └── agy-mobile-powertools.user.js      # Optional Android browser Userscript (v1.1.0)
+    │   └── agy-mobile-powertools.user.js      # Optional Android browser Userscript (v1.2.0)
     ├── references/
-    │   └── dashboard-template.html            # Standalone 5-tab interactive mobile dashboard template
+    │   └── dashboard-template.html            # 5-tab interactive mobile dashboard template
     └── scripts/
-        └── collect_metrics.mjs                # Zero-dependency Node.js session & git telemetry collector
+        ├── agy-pt.mjs                         # Unified zero-dependency CLI engine (v1.2.0)
+        └── collect_metrics.mjs                # Real workspace git & session telemetry collector
 ```
 
 ---
 
 ### Privacy & Security
 
-- **100% transparent & local**: No hidden endpoints, telemetry servers, credential readers, proxy hooks, or multi-account automation.
-- **Strict CSP compliance**: The dashboard uses only Antigravity's allowlisted Tailwind CSS bundle (`gstatic.com`) and semantic host CSS tokens.
-- **No fabricated telemetry**: `collect_metrics.mjs` reads actual workspace `git` state, actual artifacts on disk, and real session data.
+- **100% transparent & local**: Zero external telemetry, zero credential reads, zero proxy hooks, zero external npm packages.
+- **Strict `generative_ui` & CSP compliance**: `--host` mode injects zero `:root` overrides; `--standalone` mode adds self-contained `@media (prefers-color-scheme)` styling only for plain browsers.
 
 ---
 
 ## 繁體中文
 
-### 為什麼需要 Agy Mobile Powertools？
+### 一套通吃手機 PWA 與各類 CLI
 
-在 `360px–412px` 的 Android 手機螢幕上使用 Antigravity（尤其是 **Android Chrome 原生 WebAPK PWA**，瀏覽器本身無法載入擴充套件），常會遇到幾個痛點：寬表格橫向爆版、長對話難以回顧進度、手機鍵盤不好輸入完整工程規格，以及想開新對話接續工作時必須手動整理上下文。
+無論你係用 **Android Chrome PWA（`360px–412px`）**、**Antigravity CLI**、**Gemini CLI**、**Claude Code**、**Codex CLI**，定係直接喺 **Android Termux / SSH 終端機**，**Agy Mobile Powertools v1.2.0** 用同一套零依賴套件自動適配全部環境：
 
-**Agy Mobile Powertools** 以 **Antigravity 原生 Skill** 為核心（並附帶可選的 Android 瀏覽器 Userscript），從根本解決手機端開發體驗：
-
-- **Android Chrome PWA 100% 原生可用**：模式 1–4 完全不需要安裝任何瀏覽器擴充套件。
-- **專為 `360px–412px` 手機窄屏設計**：44px 觸控按鈕、可橫向滑動分頁列、禁用超寬表格、全程零橫向溢出。
-- **原生深色／淺色主題適配**：嚴格採用 Antigravity 語意 CSS 變數，深淺切換高對比且自然融入介面。
-- **零外部依賴遙測腳本**：[`collect_metrics.mjs`](mobile-powertools/scripts/collect_metrics.mjs) 僅使用 Node.js 內建模組，即時彙整真實 `git status`、`git diff --numstat`、Artifacts 與本機對話紀錄。
+- **Android Chrome PWA 100% 原生可用**：模式 1–4 毋須安裝任何瀏覽器擴充套件。
+- **完整終端機 CLI 支援（`agy-pt`）**：提供窄屏友好 ANSI 狀態卡、自帶深淺色獨立 HTML 儀表板（`--standalone`）、Markdown 匯出、分支接力包與自動帶入 Git 脈絡的 Prompt 增強器。
+- **跨 AI Agent 通用 `SKILL.md`**：一次安裝即適用於 Antigravity、Gemini CLI、Claude Code、Codex CLI 及 OpenCode。
+- **雙軌主題切換**：`--host` 嚴格繼承 Antigravity `generative_ui` 語意色票；`--standalone` 自動注入 `@media (prefers-color-scheme)` 深淺色樣式，普通瀏覽器直接打開一樣精緻。
 - **三語自動跟隨**：原生支援 **English**、**繁體中文**、**简体中文**。
 
 ---
 
-### 五大核心模式
+### 五大核心模式 ＋ 獨立 CLI
 
-#### 1. 手機緊湊排版與 Codex 風格階段匯報（`pt 簡潔` / `pt compact`）
-- 段落精簡（每段 1–3 句）、粗體條列掃讀，並嚴格限制 Markdown 表格不超過 3 欄（較寬對比自動改為精簡卡片條列）。
-- 較長的程式碼、diff 或完整報告自動輸出為 Artifact，避免洗版手機捲動區。
-- 多步驟任務提供清晰階段里程碑（如 `① 檢查 → ② 修改 → ③ 驗證`），並於結尾附上單行精簡摘要：
-  ```text
-  ⚡ 階段完成 · 工具 6 次 · 改動 3 檔 · 驗證：通過 · 下一步：建立 PR
-  ```
-
-#### 2. 互動式手機會話儀表板（`pt 面板` / `pt 狀態`）
-- 透過 [`scripts/collect_metrics.mjs`](mobile-powertools/scripts/collect_metrics.mjs) 收集真實輪次、階段進度、工具呼叫分布、Git 改動行數與產出 Artifacts。
-- 使用 [`references/dashboard-template.html`](mobile-powertools/references/dashboard-template.html) 生成獨立全螢幕互動 HTML Artifact，包含 5 個手機優化分頁：
-  - **📊 總覽（Overview）**：2×2 KPI 指標卡、階段任務進度條、工具呼叫分布長條圖、一鍵複製快捷指令。
-  - **🕒 時間線（Timeline）**：即時關鍵字搜尋、分類篩選標籤（全部／調研／建置／決策）、可收合輪次卡片。
-  - **📁 檔案（Files）**：目前 Git 分支標籤、工作區改動清單（含 `+新增`／`-刪除` 行數）與本對話 Artifacts 清單。
-  - **🌿 匯出 / 分支（Fork / Export）**：互動式分支接力包生成器與完整對話 Markdown 匯出，支援一鍵複製及下載 `.md`。
-  - **🛠️ 增強 / 腳本（Tools）**：免連網手機懶人 Prompt 增強器，以及內嵌版 Android Userscript 檢視與下載。
-- 如只需輕量行內狀態，可輸入 `pt 狀態` 直接在對話內嵌入 `<= 280px` 的精簡狀態條。
-
-#### 3. 一鍵 Markdown 匯出與分支接力包（`pt 匯出` / `pt 分支`）
-- **`pt 匯出`**：生成結構清晰的 `session_export.md`（包含環境資訊、核心結論、逐輪摘要、改動檔案與待辦項目）。
-- **`pt 分支`**：一鍵打包自足的 **Fork Handoff Prompt**（可自選起始輪次、已確認決策、相關檔案、約束條件、下一步與新目標），貼進全新對話即可無縫接力，避免長對話脈絡漂移。
-
-#### 4. 手機懶人 Prompt 增強器（`pt 增強: <草稿>`）
-- 在手機隨手打幾個關鍵字（例如：`pt 增強: 睇下結帳按鈕點解喺 390px 會爆版順便加 loading`）。
-- 會先檢查目前連接的工作區檔案脈絡，並回覆**兩個結構清晰的版本**供確認後再執行：
-  1. **手機精簡即用版**（3–5 行：目標、範圍與驗收重點）。
-  2. **完整工程規格版**（目標、背景、約束條件、邊界情況與驗證計劃）。
-- 亦可在儀表板的 **🛠️ 增強 / 腳本** 分頁離線即時組裝。
-
-#### 5. 可選 Android 瀏覽器 Userscript（`pt 腳本`）
-- 內附 [`assets/agy-mobile-powertools.user.js`](mobile-powertools/assets/agy-mobile-powertools.user.js)，適用於搭配 Violentmonkey／Tampermonkey 的 **Firefox for Android**、**Edge Android**、**Quetta** 或 **Lemur**。
-- 提供網頁緊湊排版 CSS、程式碼／表格橫向滾動保護、用戶訊息左側強調線、可選常見按鈕繁／簡中文化、可拖曳懸浮 `⚡` 按鈕、頁面大綱跳轉選單及一鍵填入 `pt` 指令標籤。
-- **隱私優先**：100% 純前端執行、零外部網路請求、不接觸任何憑證或帳號資訊。
+1. **手機緊湊排版與階段匯報（`pt 簡潔`）**：短段粗體條列、禁用超過 3 欄寬表、多步驟里程碑與單行階段摘要（適用 360px 手機與 40–60 欄終端機）。
+2. **互動儀表板與 CLI 狀態卡（`pt 面板` / `pt 狀態`）**：
+   - 在 Antigravity Web/PWA 以 `generative_ui` 開啟 5 分頁全螢幕互動面板或行內精簡狀態條。
+   - 在終端機 CLI 自動以 `agy-pt status` 印出窄屏狀態卡，或用 `agy-pt dashboard --standalone` 輸出自帶深淺色主題的獨立 HTML。
+3. **一鍵 Markdown 匯出與分支接力包（`pt 匯出` / `pt 分支`）**：支援 `--from` 指定起點與 `--goal` 自訂目標，一鍵打包上下文貼入新對話或新 CLI 工作階段。
+4. **手機／CLI 懶人 Prompt 增強器（`pt 增強: <草稿>`）**：自動讀取目前 Git repo、分支與改動檔案，將簡短草稿展開為「手機精簡版」或「完整工程規格」。
+5. **可選 Android 瀏覽器 Userscript（`pt 腳本`）**：供 Firefox / Edge / Quetta / Lemur Android 搭配 Violentmonkey／Tampermonkey 使用（純終端機環境自動略過）。
 
 ---
 
-### 語言自動跟隨策略
+### CLI 直接使用範例（`agy-pt`）
 
-- **對話回覆與 Markdown 產出**：自動跟隨用戶當下輸入的語言／用語習慣（英文、繁體中文／粵語、簡體中文、日文等）。
-- **互動式儀表板與 Userscript**：透過 `navigator.languages` 自動偵測手機系統預設語言（`zh-HK`／`zh-TW`／`zh-Hant` → 繁體中文；`zh-CN`／`zh-SG`／`zh-Hans` → 简体中文；其餘 → English），並在頂部提供 **`🌐 Auto / EN / 繁中 / 简中`** 一鍵切換選單。
+無須安裝任何 npm 依賴套件（需要 Node.js >= 18）：
+
+```bash
+# 免安裝直接透過 npx 查看窄屏狀態卡
+npx github:nmxmak/agy-mobile-powertools status --lang zh-Hant
+
+# 或 npm link 後直接使用 agy-pt
+agy-pt status --lang zh-Hant
+agy-pt dashboard --standalone --lang zh-Hant --out ./powertools_dashboard.html
+agy-pt export --lang zh-Hant --out ./session_export.md
+agy-pt fork --lang zh-Hant --from 2 --goal "補齊測試並開 PR"
+agy-pt enhance "修復 390px 手機結帳頁爆版" --lang zh-Hant --type bug --style compact
+```
 
 ---
 
-### 手機快捷觸發指令
+### 快捷指令對照
 
-| 英文觸發詞 | 繁體／簡體觸發詞 | 對應功能 |
+| 對話觸發詞（英 / 繁 / 简） | 終端機指令 | 對應功能 |
 | --- | --- | --- |
-| `pt dashboard` | `pt 面板` / `睇面板` | 生成並開啟 5 分頁獨立互動儀表板 |
-| `pt status` | `pt 狀態` / `pt 状态` | 在對話行內嵌入精簡狀態條（`<= 280px`） |
-| `pt compact` | `pt 簡潔` / `pt 简洁` | 開啟手機緊湊排版與階段匯報模式 |
-| `pt export` | `pt 匯出` / `pt 导出` | 匯出本次對話摘要與紀錄為 Markdown |
-| `pt fork` | `pt 分支` | 生成可一鍵貼入新對話的分支接力包 |
-| `pt enhance: <draft>` | `pt 增強: <草稿>` / `pt 增强: <草稿>` | 將手機簡短草稿展開為結構化 Prompt |
-| `pt userscript` | `pt 腳本` / `pt 脚本` | 取得 Android 瀏覽器 Userscript 與安裝說明 |
-| `pt help` | `pt 幫助` / `pt 帮助` | 顯示精簡版指令速查表 |
+| `pt dashboard` / `pt 面板` | `agy-pt dashboard` | 生成 5 分頁互動儀表板（PWA 用 `--host`，CLI 用 `--standalone`） |
+| `pt status` / `pt 狀態` | `agy-pt status` | 顯示精簡行內狀態條（PWA）或終端機窄屏狀態卡（CLI） |
+| `pt compact` / `pt 簡潔` | — | 開啟手機緊湊排版與階段匯報模式 |
+| `pt export` / `pt 匯出` | `agy-pt export` | 匯出本次對話與工作區摘要為 Markdown |
+| `pt fork` / `pt 分支` | `agy-pt fork` | 生成一鍵貼入新對話的分支接力包 |
+| `pt enhance: <draft>` / `pt 增強: <草稿>` | `agy-pt enhance <草稿>` | 帶入 Git 脈絡展開結構化 Prompt |
+| `pt userscript` / `pt 腳本` | — | 取得 Android 瀏覽器 Userscript（僅網頁適用） |
+| `pt help` / `pt 幫助` | `agy-pt help` | 顯示精簡指令速查表 |
 
 ---
 
 ### 平台相容性
 
-| 使用平台 | Skill 模式 1–4（原生） | 模式 5（Userscript） | 備註 |
-| --- | :---: | :---: | --- |
-| **Android Chrome WebAPK PWA** | ✅ 完整支援 | ❌ 不支援 | Chrome WebAPK 不載入擴充套件；模式 1–4 原生運作無須外掛。 |
-| **Firefox / Edge Android**（裝 Violentmonkey / Tampermonkey） | ✅ 完整支援 | ✅ 完整支援 | 同時享有完整 Skill 功能與瀏覽器端緊湊 CSS／大綱懸浮窗。 |
-| **Quetta / Lemur Android** | ✅ 完整支援 | ✅ 完整支援 | 支援擴充套件管理腳本與完整原生 Skill。 |
-| **桌面瀏覽器** | ✅ 完整支援 | ✅ 完整支援 | 響應式面板自動適應至 `max-w-3xl`。 |
+| 平台 | Skill 模式 1–4 | 獨立 CLI（`agy-pt`） | 模式 5（Userscript） |
+| --- | :---: | :---: | :---: |
+| **Android Chrome WebAPK PWA** | ✅ 原生完整 | ✅ 雲端 VM 可執行 | ❌ Chrome PWA 不支援擴充套件 |
+| **Firefox / Edge / Quetta / Lemur Android** | ✅ 原生完整 | ✅ 雲端 VM 可執行 | ✅ 完整支援 |
+| **Antigravity CLI** | ✅ 自動 CLI 降級 | ✅ 原生支援 | ➖ 不需要 |
+| **Gemini CLI / Claude Code / Codex CLI** | ✅ 通用 `SKILL.md` | ✅ 原生支援 | ➖ 不需要 |
+| **終端機 / Android Termux / SSH** | — | ✅ 原生（Node >= 18） | ➖ 不需要 |
+| **桌面瀏覽器** | ✅ 原生完整 | ✅ 原生支援 | ✅ 完整支援 |
 
 ---
 
 ### 快速安裝
 
-#### 方式一：交給 Antigravity AI Agent 自動安裝（最快）
-
-在任何對話貼上以下訊息：
-
-```text
-請按照 https://github.com/nmxmak/agy-mobile-powertools 的 docs/INSTALL_AGENT.md 安裝 `mobile-powertools` skill，完成後用 list_skills 與 lookup_skill 驗證。
-```
-
-完整步驟與除錯指南請參閱 [`docs/INSTALL_AGENT.md`](docs/INSTALL_AGENT.md)。
-
-#### 方式二：手動本地安裝
-
-```bash
-git clone --depth 1 https://github.com/nmxmak/agy-mobile-powertools.git
-mkdir -p ~/.gemini/skills
-cp -R agy-mobile-powertools/mobile-powertools ~/.gemini/skills/mobile-powertools
-```
-
-#### 方式三：可選 Android Userscript 直接安裝
-
-於 Firefox／Edge Android 的 Violentmonkey 或 Tampermonkey 匯入：  
-[`mobile-powertools/assets/agy-mobile-powertools.user.js`](https://raw.githubusercontent.com/nmxmak/agy-mobile-powertools/main/mobile-powertools/assets/agy-mobile-powertools.user.js)
+- **Antigravity（Web / PWA / CLI）**：在對話貼上以下提示詞即可自動安裝／升級：
+  ```text
+  請按照 https://github.com/nmxmak/agy-mobile-powertools 的 docs/INSTALL_AGENT.md 安裝或升級 `mobile-powertools` skill，完成後以 list_skills、lookup_skill 與 `npm test` 驗證。
+  ```
+- **Gemini CLI / Claude Code / Codex CLI / Termux**：完整指令請見 [`docs/INSTALL_AGENT.md`](docs/INSTALL_AGENT.md)。
+- **Android Userscript 直接匯入**：[`agy-mobile-powertools.user.js`](https://raw.githubusercontent.com/nmxmak/agy-mobile-powertools/main/mobile-powertools/assets/agy-mobile-powertools.user.js)。
 
 ---
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Agy Mobile Powertools (Lite)
 // @namespace    https://github.com/nmxmak/agy-mobile-powertools
-// @version      1.1.0
+// @version      1.2.0
 // @description  Mobile-first Antigravity web enhancement: auto system language (EN / 繁體中文 / 简体中文), compact mobile CSS, horizontal overflow protection, floating outline sheet & one-tap Powertools Skill triggers. Requires Firefox / Edge Android with Violentmonkey or Tampermonkey (Android Chrome WebAPK PWA does not load extensions).
 // @author       Antigravity Mobile Powertools
 // @match        https://antigravity.google/*

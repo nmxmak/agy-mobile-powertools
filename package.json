@@ -1,0 +1,38 @@
+{
+  "name": "agy-mobile-powertools",
+  "version": "1.2.0",
+  "description": "Mobile-first Antigravity & Universal Agent Skill + Zero-Dependency CLI Powertools (Android PWA, Antigravity CLI, Gemini CLI, Claude Code, Codex CLI, Termux)",
+  "type": "module",
+  "bin": {
+    "agy-pt": "./mobile-powertools/scripts/agy-pt.mjs"
+  },
+  "files": [
+    "mobile-powertools/",
+    "docs/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "antigravity",
+    "agent-skill",
+    "gemini-cli",
+    "claude-code",
+    "codex-cli",
+    "mobile",
+    "android-pwa",
+    "termux",
+    "cli",
+    "powertools"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nmxmak/agy-mobile-powertools.git"
+  },
+  "license": "MIT"
+}
