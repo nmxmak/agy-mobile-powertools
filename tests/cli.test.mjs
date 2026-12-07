@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -209,5 +209,92 @@ test('agy-pt executes properly when invoked via a symlink (npx / npm link)', () 
     rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('agy-pt install auto-detects local AI CLIs, supports dry-run, updates cleanly, and uninstalls safely', () => {
+  const tmpHome = mkdtempSync(join(tmpdir(), 'agy-pt-home-'));
+  try {
+    // Simulate a machine with Antigravity CLI, Claude Code, and Codex CLI installed
+    mkdirSync(join(tmpHome, '.gemini', 'antigravity'), { recursive: true });
+    mkdirSync(join(tmpHome, '.claude'), { recursive: true });
+    mkdirSync(join(tmpHome, '.codex'), { recursive: true });
+    // Put an unrelated sibling skill to verify uninstall never touches it
+    const siblingDir = join(tmpHome, '.claude', 'skills', 'keep-me');
+    mkdirSync(siblingDir, { recursive: true });
+    writeFileSync(join(siblingDir, 'SKILL.md'), 'keep', 'utf8');
+
+    // 1. Dry-run writes nothing
+    const dryJson = JSON.parse(runNode(CLI_PATH, ['install', '--home', tmpHome, '--dry-run', '--json']));
+    assert.equal(dryJson.dryRun, true);
+    assert.deepEqual(
+      dryJson.targets.map((x) => x.target).sort(),
+      ['antigravity', 'claude', 'codex', 'gemini']
+    );
+    assert.equal(existsSync(join(tmpHome, '.claude', 'skills', 'mobile-powertools', 'SKILL.md')), false);
+
+    // 2. Real install copies all 5 skill files into all 4 detected targets
+    const res1 = JSON.parse(runNode(CLI_PATH, ['install', '--home', tmpHome, '--json']));
+    assert.equal(res1.usedFallback, false);
+    assert.equal(res1.targets.length, 4);
+    for (const item of res1.targets) {
+      assert.equal(item.action, 'installed');
+      assert.equal(item.files, 5);
+      assert.ok(existsSync(join(item.path, 'SKILL.md')));
+      assert.ok(existsSync(join(item.path, 'scripts', 'agy-pt.mjs')));
+      assert.ok(existsSync(join(item.path, 'references', 'dashboard-template.html')));
+    }
+
+    // 3. Installed copy is 100% self-contained and runnable
+    const installedCli = join(tmpHome, '.gemini', 'antigravity', 'skills', 'mobile-powertools', 'scripts', 'agy-pt.mjs');
+    assert.match(runNode(installedCli, ['--version']), /agy-mobile-powertools v1\.2\.0/);
+
+    // 4. Re-running reports `updated`
+    const res2 = JSON.parse(runNode(CLI_PATH, ['install', '--home', tmpHome, '--json']));
+    assert.ok(res2.targets.every((x) => x.action === 'updated'));
+
+    // 5. Uninstall removes all installed copies and preserves unrelated sibling skills
+    const unRes = JSON.parse(runNode(CLI_PATH, ['uninstall', '--home', tmpHome, '--json']));
+    assert.equal(unRes.targets.length, 4);
+    assert.ok(unRes.targets.every((x) => x.action === 'removed'));
+    assert.equal(existsSync(join(tmpHome, '.claude', 'skills', 'mobile-powertools')), false);
+    assert.equal(existsSync(join(siblingDir, 'SKILL.md')), true);
+  } finally {
+    rmSync(tmpHome, { recursive: true, force: true });
+  }
+});
+
+test('agy-pt install supports fresh-home fallback, --project, --dir, aliases, and self-copy guard', () => {
+  const tmpHome = mkdtempSync(join(tmpdir(), 'agy-pt-fresh-'));
+  const tmpProj = mkdtempSync(join(tmpdir(), 'agy-pt-proj-'));
+  const tmpCustom = mkdtempSync(join(tmpdir(), 'agy-pt-custom-'));
+  try {
+    // Fresh home with no CLI config directories falls back to ~/.gemini + ~/.agents
+    const fallbackRes = JSON.parse(runNode(CLI_PATH, ['install', '--home', tmpHome, '--json']));
+    assert.equal(fallbackRes.usedFallback, true);
+    assert.deepEqual(fallbackRes.targets.map((x) => x.target).sort(), ['agents', 'gemini']);
+
+    // Project-local install
+    const projRes = JSON.parse(runNode(CLI_PATH, ['install', '--project', '--cwd', tmpProj, '--json']));
+    assert.equal(projRes.targets.length, 1);
+    assert.equal(projRes.targets[0].target, 'project');
+    assert.ok(existsSync(join(tmpProj, '.agents', 'skills', 'mobile-powertools', 'SKILL.md')));
+
+    // Custom dir + alias
+    const customRes = JSON.parse(runNode(CLI_PATH, ['install', '--dir', tmpCustom, '--target', 'agy', '--home', tmpHome, '--json']));
+    assert.deepEqual(customRes.targets.map((x) => x.target).sort(), ['antigravity', 'custom']);
+    assert.ok(existsSync(join(tmpCustom, 'mobile-powertools', 'SKILL.md')));
+
+    // Self-copy guard refuses to clobber source repo skill dir
+    const selfRes = JSON.parse(runNode(CLI_PATH, ['install', '--dir', REPO_ROOT, '--json']));
+    assert.equal(selfRes.targets[0].action, 'skipped_same');
+
+    // Invalid target fails with non-zero exit code
+    assert.throws(() => runNode(CLI_PATH, ['install', '--target', 'nonexistent']), /Unknown install target/);
+  } finally {
+    rmSync(tmpHome, { recursive: true, force: true });
+    rmSync(tmpProj, { recursive: true, force: true });
+    rmSync(tmpCustom, { recursive: true, force: true });
+  }
+});
+
 
 

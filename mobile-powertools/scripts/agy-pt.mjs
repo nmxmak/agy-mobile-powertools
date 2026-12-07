@@ -9,12 +9,21 @@
  * - Antigravity Web & Android PWA (via `--host` dashboard mode)
  */
 
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectMetrics, parseArgs } from './collect_metrics.mjs';
 
 const VERSION = '1.2.0';
+const SKILL_NAME = 'mobile-powertools';
+const SKILL_FILES = [
+  'SKILL.md',
+  'scripts/agy-pt.mjs',
+  'scripts/collect_metrics.mjs',
+  'references/dashboard-template.html',
+  'assets/agy-mobile-powertools.user.js',
+];
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const SKILL_ROOT = resolve(SCRIPT_DIR, '..');
 const TEMPLATE_PATH = join(SKILL_ROOT, 'references', 'dashboard-template.html');
@@ -132,12 +141,30 @@ const I18N = {
     artifactsHeading: 'Artifacts',
     savedTo: (p) => `Saved: ${p}`,
     dashboardHint: (mode, p) => `⚡ Dashboard (${mode}) written to: ${p}`,
+    install: {
+      heading: (dry) => (dry ? '⚡ Install Preview (dry-run)' : '⚡ Mobile Powertools Skill Install'),
+      uninstallHeading: (dry) => (dry ? '⚡ Uninstall Preview (dry-run)' : '⚡ Mobile Powertools Skill Uninstall'),
+      installed: 'installed',
+      updated: 'updated',
+      removed: 'removed',
+      wouldInstall: 'would install',
+      wouldUpdate: 'would update',
+      wouldRemove: 'would remove',
+      skippedSame: 'skipped (source dir)',
+      notFound: 'not installed',
+      noneFound: 'No installed copies of mobile-powertools were found.',
+      fallbackNote: 'No existing agent CLI directory detected; using standard ~/.gemini and ~/.agents paths.',
+      restartHint: 'Start a fresh CLI session and type `pt status` or `pt dashboard` to use it.',
+      invalidTarget: (v, valid) => `Unknown install target: "${v}". Valid targets: ${valid.join(', ')}, all`,
+    },
     help: [
       `⚡ Agy Mobile Powertools CLI · v${VERSION}`,
       '',
       'Usage: agy-pt <command> [options]',
       '',
       'Commands:',
+      '  install      Install/update skill into local AI CLIs (auto-detects)',
+      '  uninstall    Remove installed skill copies from local AI CLIs',
       '  status       Compact mobile-friendly terminal status card',
       '  dashboard    Build interactive HTML dashboard (--standalone | --host)',
       '  export       Generate clean session Markdown export',
@@ -152,10 +179,13 @@ const I18N = {
       '  --session-json <file> Optional session summary JSON',
       '  --out <file>          Write output to file instead of stdout',
       '  --lang <code|auto>    auto | en | zh-Hant | zh-Hans',
-      '  --json                Output JSON (for status)',
+      '  --json                Output JSON (status / install / uninstall)',
       '  --no-color            Disable ANSI colors',
       '',
       'Command-specific options:',
+      '  install:   --target <antigravity|agy|gemini|claude|codex|agents|project|all>',
+      '             --project  --dir <skills-parent-dir>  --dry-run',
+      '  uninstall: --target <...>  --project  --dir <...>  --dry-run',
       '  dashboard: --standalone (default, self-themed) | --host (Antigravity iframe)',
       '  fork:      --from <all|turn#>  --goal "<new goal>"',
       '  enhance:   --type <feature|bug|research|refactor>  --style <compact|full>',
@@ -236,12 +266,30 @@ const I18N = {
     artifactsHeading: 'Artifacts',
     savedTo: (p) => `已儲存：${p}`,
     dashboardHint: (mode, p) => `⚡ 儀表板（${mode}）已輸出至：${p}`,
+    install: {
+      heading: (dry) => (dry ? '⚡ 安裝預覽（dry-run）' : '⚡ Mobile Powertools Skill 一鍵安裝'),
+      uninstallHeading: (dry) => (dry ? '⚡ 移除預覽（dry-run）' : '⚡ Mobile Powertools Skill 移除'),
+      installed: '已安裝',
+      updated: '已更新',
+      removed: '已移除',
+      wouldInstall: '將安裝',
+      wouldUpdate: '將更新',
+      wouldRemove: '將移除',
+      skippedSame: '已略過（同源目錄）',
+      notFound: '未安裝',
+      noneFound: '未偵測到任何已安裝嘅 mobile-powertools 目錄。',
+      fallbackNote: '未偵測到現有 AI CLI 設定目錄，將安裝至通用路徑 ~/.gemini 及 ~/.agents。',
+      restartHint: '請開一個新 CLI 對話並輸入 `pt status` 或 `pt 面板` 即可使用。',
+      invalidTarget: (v, valid) => `未知安裝目標：「${v}」。可用目標：${valid.join(', ')}, all`,
+    },
     help: [
       `⚡ Agy Mobile Powertools CLI · v${VERSION}`,
       '',
       '用法：agy-pt <command> [options]',
       '',
       '指令：',
+      '  install      一鍵安裝／更新 Skill 至本機 AI CLI（自動偵測）',
+      '  uninstall    從本機 AI CLI 移除已安裝嘅 Skill',
       '  status       終端機窄屏精簡狀態卡（支援 Termux）',
       '  dashboard    生成互動 HTML 儀表板（--standalone | --host）',
       '  export       匯出完整對話／工作區 Markdown',
@@ -256,10 +304,13 @@ const I18N = {
       '  --session-json <file> 可選對話摘要 JSON',
       '  --out <file>          輸出至檔案（預設輸出至 stdout）',
       '  --lang <code|auto>    auto | en | zh-Hant | zh-Hans',
-      '  --json                以 JSON 輸出（適用 status）',
+      '  --json                以 JSON 輸出（status / install / uninstall）',
       '  --no-color            關閉 ANSI 顏色',
       '',
       '專屬參數：',
+      '  install:   --target <antigravity|agy|gemini|claude|codex|agents|project|all>',
+      '             --project  --dir <自訂 skills 父目錄>  --dry-run',
+      '  uninstall: --target <...>  --project  --dir <...>  --dry-run',
       '  dashboard: --standalone（預設，自帶深淺色）| --host（Antigravity 內嵌）',
       '  fork:      --from <all|輪次>  --goal "<新目標>"',
       '  enhance:   --type <feature|bug|research|refactor>  --style <compact|full>',
@@ -340,12 +391,30 @@ const I18N = {
     artifactsHeading: 'Artifacts',
     savedTo: (p) => `已保存：${p}`,
     dashboardHint: (mode, p) => `⚡ 仪表板（${mode}）已输出至：${p}`,
+    install: {
+      heading: (dry) => (dry ? '⚡ 安装预览（dry-run）' : '⚡ Mobile Powertools Skill 一键安装'),
+      uninstallHeading: (dry) => (dry ? '⚡ 卸载预览（dry-run）' : '⚡ Mobile Powertools Skill 卸载'),
+      installed: '已安装',
+      updated: '已更新',
+      removed: '已移除',
+      wouldInstall: '将安装',
+      wouldUpdate: '将更新',
+      wouldRemove: '将移除',
+      skippedSame: '已跳过（同源目录）',
+      notFound: '未安装',
+      noneFound: '未检测到任何已安装的 mobile-powertools 目录。',
+      fallbackNote: '未检测到现有 AI CLI 配置目录，将安装至通用路径 ~/.gemini 及 ~/.agents。',
+      restartHint: '请开启新的 CLI 对话并输入 `pt status` 或 `pt 面板` 即可使用。',
+      invalidTarget: (v, valid) => `未知安装目标：“${v}”。可用目标：${valid.join(', ')}, all`,
+    },
     help: [
       `⚡ Agy Mobile Powertools CLI · v${VERSION}`,
       '',
       '用法：agy-pt <command> [options]',
       '',
       '指令：',
+      '  install      一键安装／更新 Skill 至本机 AI CLI（自动检测）',
+      '  uninstall    从本机 AI CLI 移除已安装的 Skill',
       '  status       终端窄屏精简状态卡（支持 Termux）',
       '  dashboard    生成交互 HTML 仪表板（--standalone | --host）',
       '  export       导出完整对话／工作区 Markdown',
@@ -360,10 +429,13 @@ const I18N = {
       '  --session-json <file> 可选对话摘要 JSON',
       '  --out <file>          输出至文件（默认输出至 stdout）',
       '  --lang <code|auto>    auto | en | zh-Hant | zh-Hans',
-      '  --json                以 JSON 输出（适用 status）',
+      '  --json                以 JSON 输出（status / install / uninstall）',
       '  --no-color            关闭 ANSI 颜色',
       '',
       '专属参数：',
+      '  install:   --target <antigravity|agy|gemini|claude|codex|agents|project|all>',
+      '             --project  --dir <自定义 skills 父目录>  --dry-run',
+      '  uninstall: --target <...>  --project  --dir <...>  --dry-run',
       '  dashboard: --standalone（默认，自带深浅色）| --host（Antigravity 内嵌）',
       '  fork:      --from <all|轮次>  --goal "<新目标>"',
       '  enhance:   --type <feature|bug|research|refactor>  --style <compact|full>',
@@ -724,6 +796,216 @@ export function buildEnhancedPrompt(draftText, { lang = 'en', type = 'feature', 
   return `${body}\n`;
 }
 
+function safeRealpath(p) {
+  try {
+    return realpathSync(p);
+  } catch {
+    return resolve(p);
+  }
+}
+
+const TARGET_ALIASES = {
+  antigravity: 'antigravity',
+  agy: 'antigravity',
+  gemini: 'gemini',
+  'gemini-cli': 'gemini',
+  claude: 'claude',
+  'claude-code': 'claude',
+  codex: 'codex',
+  'codex-cli': 'codex',
+  agents: 'agents',
+  universal: 'agents',
+  project: 'project',
+  local: 'project',
+};
+
+const GLOBAL_TARGET_KEYS = ['antigravity', 'gemini', 'claude', 'codex', 'agents'];
+
+function getTargetRegistry(homeDir, cwd) {
+  const h = resolve(homeDir || homedir());
+  const w = resolve(cwd || process.cwd());
+  return {
+    antigravity: { key: 'antigravity', label: 'Antigravity CLI', detectDir: join(h, '.gemini', 'antigravity'), dest: join(h, '.gemini', 'antigravity', 'skills', SKILL_NAME) },
+    gemini: { key: 'gemini', label: 'Gemini CLI', detectDir: join(h, '.gemini'), dest: join(h, '.gemini', 'skills', SKILL_NAME) },
+    claude: { key: 'claude', label: 'Claude Code', detectDir: join(h, '.claude'), dest: join(h, '.claude', 'skills', SKILL_NAME) },
+    codex: { key: 'codex', label: 'Codex CLI', detectDir: join(h, '.codex'), dest: join(h, '.codex', 'skills', SKILL_NAME) },
+    agents: { key: 'agents', label: 'Universal (~/.agents)', detectDir: join(h, '.agents'), dest: join(h, '.agents', 'skills', SKILL_NAME) },
+    project: { key: 'project', label: 'Project (.agents)', detectDir: w, dest: join(w, '.agents', 'skills', SKILL_NAME) },
+  };
+}
+
+export function resolveInstallTargets({ target = '', project = false, customDir = '', homeDir = '', cwd = process.cwd(), mode = 'install' } = {}) {
+  const reg = getTargetRegistry(homeDir, cwd);
+  const selected = [];
+  const seenDest = new Set();
+  let usedFallback = false;
+
+  const pushEntry = (entry) => {
+    const key = resolve(entry.dest);
+    if (seenDest.has(key)) return;
+    seenDest.add(key);
+    selected.push(entry);
+  };
+
+  if (customDir) {
+    const base = resolve(customDir);
+    const dest = basename(base) === SKILL_NAME ? base : join(base, SKILL_NAME);
+    pushEntry({ key: 'custom', label: 'Custom Dir', dest });
+  }
+
+  if (target) {
+    const tokens = String(target).split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
+    for (const tok of tokens) {
+      if (tok === 'all') {
+        for (const k of GLOBAL_TARGET_KEYS) pushEntry(reg[k]);
+        continue;
+      }
+      const canonical = TARGET_ALIASES[tok];
+      if (!canonical || !reg[canonical]) {
+        const err = new Error(`Invalid target: ${tok}`);
+        err.code = 'INVALID_TARGET';
+        err.invalidValue = tok;
+        err.validTargets = [...GLOBAL_TARGET_KEYS, 'project'];
+        throw err;
+      }
+      pushEntry(reg[canonical]);
+    }
+  }
+
+  if (project) {
+    pushEntry(reg.project);
+  }
+
+  // Auto-detect when user passed no explicit --target, --project, or --dir
+  if (selected.length === 0) {
+    if (mode === 'uninstall') {
+      for (const k of [...GLOBAL_TARGET_KEYS, 'project']) {
+        if (existsSync(join(reg[k].dest, 'SKILL.md'))) {
+          pushEntry(reg[k]);
+        }
+      }
+    } else {
+      for (const k of GLOBAL_TARGET_KEYS) {
+        if (existsSync(reg[k].detectDir)) {
+          pushEntry(reg[k]);
+        }
+      }
+      if (selected.length === 0) {
+        usedFallback = true;
+        pushEntry(reg.gemini);
+        pushEntry(reg.agents);
+      }
+    }
+  }
+
+  return { targets: selected, usedFallback };
+}
+
+export function installSkill(opts = {}) {
+  const { dryRun = false } = opts;
+  const { targets, usedFallback } = resolveInstallTargets({ ...opts, mode: 'install' });
+  const srcRootReal = safeRealpath(SKILL_ROOT);
+  const results = [];
+
+  for (const item of targets) {
+    const dest = resolve(item.dest);
+    if (safeRealpath(dest) === srcRootReal) {
+      results.push({ target: item.key, label: item.label, path: dest, action: 'skipped_same', files: 0 });
+      continue;
+    }
+    const alreadyExists = existsSync(join(dest, 'SKILL.md'));
+    const action = dryRun
+      ? (alreadyExists ? 'would_update' : 'would_install')
+      : (alreadyExists ? 'updated' : 'installed');
+
+    let copiedCount = 0;
+    for (const rel of SKILL_FILES) {
+      const srcFile = join(SKILL_ROOT, rel);
+      if (!existsSync(srcFile)) continue;
+      const dstFile = join(dest, rel);
+      if (!dryRun) {
+        mkdirSync(dirname(dstFile), { recursive: true });
+        copyFileSync(srcFile, dstFile);
+        if (rel.endsWith('.mjs')) {
+          try { chmodSync(dstFile, 0o755); } catch {}
+        }
+      }
+      copiedCount += 1;
+    }
+    results.push({ target: item.key, label: item.label, path: dest, action, files: copiedCount });
+  }
+
+  return { command: 'install', version: VERSION, dryRun, usedFallback, targets: results };
+}
+
+export function uninstallSkill(opts = {}) {
+  const { dryRun = false } = opts;
+  const { targets } = resolveInstallTargets({ ...opts, mode: 'uninstall' });
+  const srcRootReal = safeRealpath(SKILL_ROOT);
+  const results = [];
+
+  for (const item of targets) {
+    const dest = resolve(item.dest);
+    if (safeRealpath(dest) === srcRootReal) {
+      results.push({ target: item.key, label: item.label, path: dest, action: 'skipped_same' });
+      continue;
+    }
+    if (!existsSync(join(dest, 'SKILL.md'))) {
+      results.push({ target: item.key, label: item.label, path: dest, action: 'not_found' });
+      continue;
+    }
+    if (!dryRun) {
+      rmSync(dest, { recursive: true, force: true });
+    }
+    results.push({ target: item.key, label: item.label, path: dest, action: dryRun ? 'would_remove' : 'removed' });
+  }
+
+  return { command: 'uninstall', version: VERSION, dryRun, targets: results };
+}
+
+function formatInstallReport(report, { lang = 'en', color = false } = {}) {
+  const t = (I18N[lang] || I18N.en).install;
+  const c = makeColorizer(color);
+  const lines = [];
+  const heading = report.command === 'uninstall'
+    ? t.uninstallHeading(report.dryRun)
+    : t.heading(report.dryRun);
+  lines.push(c.bold(c.cyan(heading)));
+
+  if (report.usedFallback) {
+    lines.push(c.dim(t.fallbackNote));
+  }
+
+  if (!report.targets.length) {
+    lines.push(c.dim(t.noneFound));
+    return lines.join('\n');
+  }
+
+  const labelMap = {
+    installed: c.green(`✓ ${t.installed}`),
+    updated: c.green(`↻ ${t.updated}`),
+    removed: c.yellow(`✕ ${t.removed}`),
+    would_install: c.cyan(`+ ${t.wouldInstall}`),
+    would_update: c.cyan(`↻ ${t.wouldUpdate}`),
+    would_remove: c.yellow(`- ${t.wouldRemove}`),
+    skipped_same: c.dim(`• ${t.skippedSame}`),
+    not_found: c.dim(`• ${t.notFound}`),
+  };
+
+  for (const r of report.targets) {
+    const badge = labelMap[r.action] || r.action;
+    const filesNote = Number.isFinite(r.files) && r.files > 0 ? c.dim(` (${r.files} files)`) : '';
+    lines.push(`  ${badge}  ${c.bold(r.label)}${filesNote}`);
+    lines.push(`     ${c.dim(r.path)}`);
+  }
+
+  if (report.command === 'install' && !report.dryRun) {
+    lines.push('');
+    lines.push(c.dim(t.restartHint));
+  }
+  return lines.join('\n');
+}
+
 function writeOutOrPrint(outPath, content, lang) {
   if (outPath) {
     const abs = resolve(outPath);
@@ -752,6 +1034,35 @@ function main() {
     return;
   }
 
+  const useColor = !args['no-color'] && !process.env.NO_COLOR && Boolean(process.stdout.isTTY);
+
+  if (cmd === 'install' || cmd === 'uninstall') {
+    const installOpts = {
+      target: typeof args.target === 'string' ? args.target : '',
+      project: Boolean(args.project),
+      customDir: typeof args.dir === 'string' ? args.dir : '',
+      homeDir: typeof args.home === 'string' ? args.home : '',
+      cwd: args.cwd || process.cwd(),
+      dryRun: Boolean(args['dry-run']),
+    };
+    try {
+      const report = cmd === 'install' ? installSkill(installOpts) : uninstallSkill(installOpts);
+      if (args.json) {
+        process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
+      } else {
+        process.stdout.write(`${formatInstallReport(report, { lang, color: useColor })}\n`);
+      }
+      return;
+    } catch (err) {
+      if (err?.code === 'INVALID_TARGET') {
+        process.stderr.write(`${t.install.invalidTarget(err.invalidValue, err.validTargets)}\n`);
+        process.exitCode = 1;
+        return;
+      }
+      throw err;
+    }
+  }
+
   const metricOpts = {
     cwd: args.cwd || process.cwd(),
     artifactDir: args['artifact-dir'] || '',
@@ -771,7 +1082,6 @@ function main() {
       process.stdout.write(`${JSON.stringify(data, null, 2)}\n`);
       return;
     }
-    const useColor = !args['no-color'] && !process.env.NO_COLOR && Boolean(process.stdout.isTTY);
     const width = Number(args.width) || (process.stdout.columns ? Math.min(process.stdout.columns - 2, 60) : 52);
     process.stdout.write(`${renderStatusText(data, { lang, color: useColor, width })}\n`);
     return;

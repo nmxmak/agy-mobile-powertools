@@ -47,6 +47,7 @@ Recognize natural phrasing in any language, short mobile triggers, and direct `a
 | `pt enhance: <draft>` / `pt 增強: <draft>` / `pt 增强: <draft>` | `agy-pt enhance <draft>` | Expand a short draft into structured prompts before executing |
 | `pt userscript` / `pt 腳本` / `pt 脚本` | — | Provide the bundled Android browser Userscript + compatibility notes (Web only) |
 | `pt help` / `pt 幫助` / `pt 帮助` | `agy-pt help` | Show this compact command cheatsheet |
+| — | `agy-pt install` / `uninstall` | Auto-detect and install/update/remove this skill across local AI CLIs |
 
 ---
 

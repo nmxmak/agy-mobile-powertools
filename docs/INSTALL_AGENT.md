@@ -52,33 +52,35 @@ Install or upgrade the `mobile-powertools` skill from https://github.com/nmxmak/
 
 ---
 
-### 2. Other Agent CLIs (Gemini CLI · Claude Code · Codex CLI · OpenCode)
+### 2. Local AI CLIs — One-Line Auto-Install (Antigravity CLI · Gemini CLI · Claude Code · Codex CLI)
 
-Because `mobile-powertools/` follows the open `SKILL.md` structure and uses zero-dependency Node.js (`>= 18`), copy the `mobile-powertools` folder into your tool's skills directory:
+Run **one single command** in your terminal — no manual `git clone` or directory hunting required:
 
 ```bash
-git clone --depth 1 https://github.com/nmxmak/agy-mobile-powertools.git /tmp/agy-mobile-powertools
-
-# Pick the target(s) you use:
-# Gemini CLI / Local Antigravity
-mkdir -p ~/.gemini/skills && cp -R /tmp/agy-mobile-powertools/mobile-powertools ~/.gemini/skills/
-
-# Claude Code (user-global)
-mkdir -p ~/.claude/skills && cp -R /tmp/agy-mobile-powertools/mobile-powertools ~/.claude/skills/
-
-# Codex CLI (user-global)
-mkdir -p ~/.codex/skills && cp -R /tmp/agy-mobile-powertools/mobile-powertools ~/.codex/skills/
-
-# Project-local universal (.agents/skills)
-mkdir -p .agents/skills && cp -R /tmp/agy-mobile-powertools/mobile-powertools .agents/skills/
-
-rm -rf /tmp/agy-mobile-powertools
+# Auto-detects installed local AI CLIs (~/.gemini/antigravity, ~/.gemini, ~/.claude, ~/.codex, ~/.agents)
+npx --yes github:nmxmak/agy-mobile-powertools install
 ```
 
-In pure CLI environments without an embedded HTML side pane, the skill automatically switches to:
-- `agy-pt status` — compact narrow-terminal status card (Termux & SSH friendly)
-- `agy-pt dashboard --standalone` — self-themed HTML dashboard (`prefers-color-scheme` dark/light) ready for any plain browser
-- `agy-pt export` / `agy-pt fork` / `agy-pt enhance` — direct Markdown output
+Useful installer flags:
+
+```bash
+# Preview target paths without writing anything
+npx --yes github:nmxmak/agy-mobile-powertools install --dry-run
+
+# Pick specific target(s): antigravity (agy), gemini, claude, codex, agents, project, or all
+npx --yes github:nmxmak/agy-mobile-powertools install --target agy,claude
+
+# Install into the current repository only (.agents/skills/mobile-powertools)
+npx --yes github:nmxmak/agy-mobile-powertools install --project
+
+# Install into any custom skills directory (e.g. ~/.agy/skills)
+npx --yes github:nmxmak/agy-mobile-powertools install --dir ~/.agy/skills
+
+# Remove all installed local copies cleanly
+npx --yes github:nmxmak/agy-mobile-powertools uninstall
+```
+
+> Re-running `install` safely updates existing copies in place. After installing, **start a fresh CLI session** and type `pt status` or `pt dashboard`.
 
 ---
 
@@ -88,18 +90,17 @@ Run directly without any AI agent (requires Node.js >= 18, zero `npm install` ne
 
 #### Run on demand via `npx`
 ```bash
-npx github:nmxmak/agy-mobile-powertools status
-npx github:nmxmak/agy-mobile-powertools dashboard --standalone --out ./powertools_dashboard.html
-npx github:nmxmak/agy-mobile-powertools fork --goal "Add dark mode tests"
-npx github:nmxmak/agy-mobile-powertools enhance "fix 390px checkout overflow" --type bug --style compact
+npx --yes github:nmxmak/agy-mobile-powertools status
+npx --yes github:nmxmak/agy-mobile-powertools dashboard --standalone --out ./powertools_dashboard.html
+npx --yes github:nmxmak/agy-mobile-powertools fork --goal "Add dark mode tests"
+npx --yes github:nmxmak/agy-mobile-powertools enhance "fix 390px checkout overflow" --type bug --style compact
 ```
 
-#### Install globally via `npm link` (or `npm i -g`)
+#### Install `agy-pt` globally into `$PATH`
 ```bash
-git clone --depth 1 https://github.com/nmxmak/agy-mobile-powertools.git
-cd agy-mobile-powertools
-npm link
+npm install -g github:nmxmak/agy-mobile-powertools
 agy-pt --version
+agy-pt install
 agy-pt status
 ```
 
@@ -125,8 +126,8 @@ To also add client-side compact web CSS, horizontal overflow guards, optional Ch
 ### 5. Upgrading, Testing & Uninstalling
 
 - **Run built-in test suite**: `npm test` (uses Node's built-in `node:test`, zero devDependencies).
-- **Upgrade in Antigravity**: Re-run `save_skill(skill_dir=..., overwrite=true)` or `update_skill(name="mobile-powertools", skill_dir=...)`.
-- **Uninstall**: `delete_skill(name="mobile-powertools")` or remove the copied `mobile-powertools/` directory / `npm unlink -g agy-mobile-powertools`.
+- **Upgrade**: Re-run `npx --yes github:nmxmak/agy-mobile-powertools install` (local CLIs) or `save_skill(skill_dir=..., overwrite=true)` (Antigravity Cloud).
+- **Uninstall**: `npx --yes github:nmxmak/agy-mobile-powertools uninstall` (local CLIs), `npm uninstall -g agy-mobile-powertools` (global CLI), or `delete_skill(name="mobile-powertools")` (Antigravity Cloud).
 
 ---
 
@@ -151,39 +152,40 @@ To also add client-side compact web CSS, horizontal overflow guards, optional Ch
 
 ---
 
-### 2. 其他 AI CLI 工具（Gemini CLI · Claude Code · Codex CLI）
+### 2. 本機各類 AI CLI 一行自動安裝（Antigravity CLI · Gemini CLI · Claude Code · Codex CLI）
 
-將 `mobile-powertools/` 複製到對應工具嘅 skills 目錄即可共用：
+無需手動 `git clone` 或記住各個隱藏資料夾路徑，喺終端機貼一行即可自動偵測並裝好：
 
 ```bash
-git clone --depth 1 https://github.com/nmxmak/agy-mobile-powertools.git /tmp/agy-mobile-powertools
+# 自動偵測本機已安裝嘅 AI CLI（~/.gemini/antigravity、~/.gemini、~/.claude、~/.codex、~/.agents）
+npx --yes github:nmxmak/agy-mobile-powertools install --lang zh-Hant
 
-# 依你使用嘅工具選擇：
-mkdir -p ~/.gemini/skills && cp -R /tmp/agy-mobile-powertools/mobile-powertools ~/.gemini/skills/   # Gemini CLI
-mkdir -p ~/.claude/skills && cp -R /tmp/agy-mobile-powertools/mobile-powertools ~/.claude/skills/   # Claude Code
-mkdir -p ~/.codex/skills  && cp -R /tmp/agy-mobile-powertools/mobile-powertools ~/.codex/skills/    # Codex CLI
-
-rm -rf /tmp/agy-mobile-powertools
+# 常用進階參數：
+npx --yes github:nmxmak/agy-mobile-powertools install --dry-run          # 只預覽路徑唔寫入
+npx --yes github:nmxmak/agy-mobile-powertools install --target agy,claude # 指定目標
+npx --yes github:nmxmak/agy-mobile-powertools install --project          # 只裝落當前專案 .agents/skills/
+npx --yes github:nmxmak/agy-mobile-powertools install --dir ~/.agy/skills # 指定自訂 skills 父目錄
+npx --yes github:nmxmak/agy-mobile-powertools uninstall                  # 一鍵移除所有已安裝副本
 ```
 
-在無網頁側邊欄嘅純 CLI 環境下，Skill 會自動切換為終端機窄屏狀態卡（`agy-pt status`）及自帶深淺色主題嘅獨立 HTML 儀表板（`agy-pt dashboard --standalone`）。
+> 重覆執行 `install` 即自動覆寫升級；裝完請**重開一個新嘅 CLI 對話**並輸入 `pt status` 或 `pt 面板`。
 
 ---
 
 ### 3. 直接在終端機／Android Termux 執行（`agy-pt`）
 
-需要 Node.js >= 18，無須安裝任何依賴套件：
+需要 Node.js >= 18，無須任何外部依賴：
 
 ```bash
 # 免安裝直接透過 npx 執行
-npx github:nmxmak/agy-mobile-powertools status
-npx github:nmxmak/agy-mobile-powertools dashboard --standalone --out ./powertools_dashboard.html
-npx github:nmxmak/agy-mobile-powertools fork --lang zh-Hant --goal "補齊測試並發 PR"
-npx github:nmxmak/agy-mobile-powertools enhance "修復 390px 手機表格爆版" --lang zh-Hant --type bug
+npx --yes github:nmxmak/agy-mobile-powertools status --lang zh-Hant
+npx --yes github:nmxmak/agy-mobile-powertools dashboard --standalone --out ./powertools_dashboard.html
+npx --yes github:nmxmak/agy-mobile-powertools fork --lang zh-Hant --goal "補齊測試並發 PR"
+npx --yes github:nmxmak/agy-mobile-powertools enhance "修復 390px 手機表格爆版" --lang zh-Hant --type bug
 
-# 或本地連結成全域指令 `agy-pt`
-git clone --depth 1 https://github.com/nmxmak/agy-mobile-powertools.git
-cd agy-mobile-powertools && npm link
+# 或安裝成全域指令 `agy-pt`
+npm install -g github:nmxmak/agy-mobile-powertools
+agy-pt install
 agy-pt status
 ```
 

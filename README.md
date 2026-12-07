@@ -106,10 +106,14 @@ Whether you code from an **Android Chrome PWA** (`360px–412px`), **Antigravity
 Run directly from any terminal, SSH session, Termux, or AI CLI tool:
 
 ```bash
-# Compact narrow-terminal status card (auto-detects locale & terminal width)
-npx github:nmxmak/agy-mobile-powertools status
+# One-line skill auto-installer for local AI CLIs (Antigravity / Gemini / Claude / Codex)
+npx --yes github:nmxmak/agy-mobile-powertools install
 
-# Or after `npm link`:
+# Or install `agy-pt` globally into $PATH
+npm install -g github:nmxmak/agy-mobile-powertools
+agy-pt install --dry-run
+
+# Compact narrow-terminal status card (auto-detects locale & terminal width)
 agy-pt status --lang en
 agy-pt status --json
 
@@ -159,6 +163,7 @@ Changed Files (3)
 
 | Chat Trigger (EN / 繁 / 简) | CLI Command | Action |
 | --- | --- | --- |
+| — | `agy-pt install` / `uninstall` | Auto-detect and install/update/remove skill across local AI CLIs |
 | `pt dashboard` / `pt 面板` | `agy-pt dashboard` | Build 5-tab Mobile Dashboard (`--host` in PWA, `--standalone` in CLI) |
 | `pt status` / `pt 狀態` | `agy-pt status` | Compact inline telemetry strip (PWA) or narrow terminal card (CLI) |
 | `pt compact` / `pt 簡潔` | — | Enable Mobile Compact layout & Codex-style stage updates |
@@ -185,12 +190,20 @@ Changed Files (3)
 
 ### Quick Install
 
-- **Antigravity (Web / PWA / CLI)**: Send in chat:
+- **One-line auto-install for all local AI CLIs** (Antigravity CLI, Gemini CLI, Claude Code, Codex CLI):
+  ```bash
+  npx --yes github:nmxmak/agy-mobile-powertools install
+  ```
+- **Global terminal CLI (`agy-pt`)**:
+  ```bash
+  npm install -g github:nmxmak/agy-mobile-powertools
+  ```
+- **Antigravity Cloud / Android PWA**: Send in chat:
   ```text
   Install or upgrade the `mobile-powertools` skill from https://github.com/nmxmak/agy-mobile-powertools following docs/INSTALL_AGENT.md, then verify with list_skills, lookup_skill, and `npm test`.
   ```
-- **Gemini CLI / Claude Code / Codex CLI / Termux**: See copy-paste commands in [`docs/INSTALL_AGENT.md`](docs/INSTALL_AGENT.md).
 - **Userscript (Firefox/Edge Android)**: [`agy-mobile-powertools.user.js`](https://raw.githubusercontent.com/nmxmak/agy-mobile-powertools/main/mobile-powertools/assets/agy-mobile-powertools.user.js).
+- Full options (`--target`, `--project`, `--dir`, `--dry-run`, `uninstall`): see [`docs/INSTALL_AGENT.md`](docs/INSTALL_AGENT.md).
 
 ---
 
@@ -206,6 +219,7 @@ agy-mobile-powertools/
 ├── docs/
 │   ├── INSTALL_AGENT.md                       # Install guide for Antigravity, Gemini/Claude/Codex CLI & Termux
 │   └── images/
+│       ├── github-social-preview.png          # 1280x640 GitHub Social Preview banner
 │       ├── dashboard-overview-dark.png        # 390px Overview tab (Dark)
 │       ├── dashboard-timeline-light.png       # 390px Timeline tab (Light)
 │       ├── dashboard-fork-export-dark.png     # 390px Fork / Export tab (Dark)
@@ -261,10 +275,11 @@ agy-mobile-powertools/
 無須安裝任何 npm 依賴套件（需要 Node.js >= 18）：
 
 ```bash
-# 免安裝直接透過 npx 查看窄屏狀態卡
-npx github:nmxmak/agy-mobile-powertools status --lang zh-Hant
+# 一行自動偵測並安裝 Skill 至本機 AI CLI（Antigravity / Gemini / Claude / Codex）
+npx --yes github:nmxmak/agy-mobile-powertools install --lang zh-Hant
 
-# 或 npm link 後直接使用 agy-pt
+# 或安裝成全域指令 `agy-pt`
+npm install -g github:nmxmak/agy-mobile-powertools
 agy-pt status --lang zh-Hant
 agy-pt dashboard --standalone --lang zh-Hant --out ./powertools_dashboard.html
 agy-pt export --lang zh-Hant --out ./session_export.md
@@ -278,6 +293,7 @@ agy-pt enhance "修復 390px 手機結帳頁爆版" --lang zh-Hant --type bug --
 
 | 對話觸發詞（英 / 繁 / 简） | 終端機指令 | 對應功能 |
 | --- | --- | --- |
+| — | `agy-pt install` / `uninstall` | 自動偵測並一鍵安裝／升級／移除本機 AI CLI Skill |
 | `pt dashboard` / `pt 面板` | `agy-pt dashboard` | 生成 5 分頁互動儀表板（PWA 用 `--host`，CLI 用 `--standalone`） |
 | `pt status` / `pt 狀態` | `agy-pt status` | 顯示精簡行內狀態條（PWA）或終端機窄屏狀態卡（CLI） |
 | `pt compact` / `pt 簡潔` | — | 開啟手機緊湊排版與階段匯報模式 |
@@ -304,12 +320,20 @@ agy-pt enhance "修復 390px 手機結帳頁爆版" --lang zh-Hant --type bug --
 
 ### 快速安裝
 
-- **Antigravity（Web / PWA / CLI）**：在對話貼上以下提示詞即可自動安裝／升級：
+- **本機各類 AI CLI 一行自動安裝**（Antigravity CLI / Gemini CLI / Claude Code / Codex CLI）：
+  ```bash
+  npx --yes github:nmxmak/agy-mobile-powertools install --lang zh-Hant
+  ```
+- **全域終端機指令（`agy-pt`）**：
+  ```bash
+  npm install -g github:nmxmak/agy-mobile-powertools
+  ```
+- **Antigravity 雲端 / Android PWA**：在對話貼上以下提示詞即可自動安裝／升級：
   ```text
   請按照 https://github.com/nmxmak/agy-mobile-powertools 的 docs/INSTALL_AGENT.md 安裝或升級 `mobile-powertools` skill，完成後以 list_skills、lookup_skill 與 `npm test` 驗證。
   ```
-- **Gemini CLI / Claude Code / Codex CLI / Termux**：完整指令請見 [`docs/INSTALL_AGENT.md`](docs/INSTALL_AGENT.md)。
 - **Android Userscript 直接匯入**：[`agy-mobile-powertools.user.js`](https://raw.githubusercontent.com/nmxmak/agy-mobile-powertools/main/mobile-powertools/assets/agy-mobile-powertools.user.js)。
+- 進階參數（`--target`、`--project`、`--dir`、`--dry-run`、`uninstall`）詳見 [`docs/INSTALL_AGENT.md`](docs/INSTALL_AGENT.md)。
 
 ---
 
