@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -197,4 +197,17 @@ test('collect_metrics.mjs preserves first character of unstaged modified file on
     rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('agy-pt executes properly when invoked via a symlink (npx / npm link)', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'agy-pt-sym-'));
+  try {
+    const linkPath = join(tmp, 'agy-pt');
+    symlinkSync(CLI_PATH, linkPath);
+    const ver = runNode(linkPath, ['--version']);
+    assert.match(ver, /agy-mobile-powertools v1\.2\.0/);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
 
